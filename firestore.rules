@@ -1,0 +1,141 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidTheaterCode(code) {
+      return code is string && code in ['CLM', 'ENG', 'CYB', 'TRD', 'HLT', 'DIP'];
+    }
+
+    function isValidUserProgress(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.bestScore is int && data.bestScore >= 0 && data.bestScore <= 10000000 &&
+        data.bestStreak is int && data.bestStreak >= 0 && data.bestStreak <= 10000 &&
+        data.totalGames is int && data.totalGames >= 0 && data.totalGames <= 1000000 &&
+        data.totalAnswered is int && data.totalAnswered >= 0 && data.totalAnswered <= 10000000 &&
+        data.totalCorrect is int && data.totalCorrect >= 0 && data.totalCorrect <= 10000000 &&
+        data.totalCorrect <= data.totalAnswered &&
+        data.campaignsCompleted is int && data.campaignsCompleted >= 0 && data.campaignsCompleted <= 1000000 &&
+        data.unlockedEndings is list && data.unlockedEndings.size() <= 20 &&
+        (data.unlockedEndings.size() == 0 || data.unlockedEndings[0] is string) &&
+        data.timerEnabled is bool &&
+        data.hapticsEnabled is bool &&
+        data.darkTheme is bool &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidTheaterMastery(data, theaterCode) {
+      return isValidTheaterCode(theaterCode) &&
+        data.theaterCode == theaterCode &&
+        data.answered is int && data.answered >= 0 && data.answered <= 1000000 &&
+        data.correct is int && data.correct >= 0 && data.correct <= 1000000 &&
+        data.correct <= data.answered &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMissionHistory(data) {
+      return data.sessionType is string && data.sessionType in ['QUIZ', 'CAMPAIGN'] &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+        data.outcome is string && data.outcome.size() >= 1 && data.outcome.size() <= 80 &&
+        data.score is int && data.score >= 0 && data.score <= 1000000 &&
+        data.detailSummary is string && data.detailSummary.size() <= 160 &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    // Owner-isolated user progress & preferences
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isValidId(userId) && isOwner(userId) &&
+        incoming().keys().hasAll([
+          'userId', 'bestScore', 'bestStreak', 'totalGames', 'totalAnswered',
+          'totalCorrect', 'campaignsCompleted', 'unlockedEndings',
+          'timerEnabled', 'hapticsEnabled', 'darkTheme', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'bestScore', 'bestStreak', 'totalGames', 'totalAnswered',
+          'totalCorrect', 'campaignsCompleted', 'unlockedEndings',
+          'timerEnabled', 'hapticsEnabled', 'darkTheme', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidUserProgress(incoming(), userId);
+
+      allow update: if isValidId(userId) && isOwner(userId) &&
+        isValidUserProgress(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'bestScore', 'bestStreak', 'totalGames', 'totalAnswered',
+          'totalCorrect', 'campaignsCompleted', 'unlockedEndings',
+          'timerEnabled', 'hapticsEnabled', 'darkTheme', 'updatedAt'
+        ]);
+
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      // Owner-isolated per-theater mastery stats
+      match /theaters/{theaterCode} {
+        allow get: if isValidId(userId) && isOwner(userId) && isValidTheaterCode(theaterCode);
+        allow list: if isValidId(userId) && isOwner(userId);
+
+        allow create: if isValidId(userId) && isOwner(userId) &&
+          isValidTheaterCode(theaterCode) &&
+          incoming().keys().hasAll(['theaterCode', 'answered', 'correct', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['theaterCode', 'answered', 'correct', 'createdAt', 'updatedAt']) &&
+          isValidTheaterMastery(incoming(), theaterCode);
+
+        allow update: if isValidId(userId) && isOwner(userId) &&
+          isValidTheaterCode(theaterCode) &&
+          isValidTheaterMastery(incoming(), theaterCode) &&
+          incoming().theaterCode == existing().theaterCode &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['answered', 'correct', 'updatedAt']);
+
+        allow delete: if isValidId(userId) && isOwner(userId) && isValidTheaterCode(theaterCode);
+      }
+
+      // Owner-isolated immutable mission history (quizzes & branching campaigns)
+      match /history/{sessionId} {
+        allow get: if isValidId(userId) && isOwner(userId) && isValidId(sessionId);
+        allow list: if isValidId(userId) && isOwner(userId);
+
+        allow create: if isValidId(userId) && isOwner(userId) &&
+          isValidId(sessionId) &&
+          incoming().keys().hasAll(['sessionType', 'title', 'outcome', 'score', 'detailSummary', 'createdAt']) &&
+          incoming().keys().hasOnly(['sessionType', 'title', 'outcome', 'score', 'detailSummary', 'createdAt']) &&
+          isValidMissionHistory(incoming());
+
+        allow update: if false;
+        allow delete: if isValidId(userId) && isOwner(userId) && isValidId(sessionId);
+      }
+    }
+  }
+}

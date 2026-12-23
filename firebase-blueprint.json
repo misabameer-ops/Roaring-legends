@@ -1,0 +1,159 @@
+{
+  "entities": {
+    "UserProgressDoc": {
+      "title": "UserProgressDoc",
+      "description": "Cloud-synced analyst progress, best scores, unlocked campaign endings, and preferences for a signed-in user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID matching the parent path wildcard."
+        },
+        "bestScore": {
+          "type": "integer",
+          "description": "Highest single-run score achieved."
+        },
+        "bestStreak": {
+          "type": "integer",
+          "description": "Longest consecutive correct answer streak."
+        },
+        "totalGames": {
+          "type": "integer",
+          "description": "Total quiz briefings completed."
+        },
+        "totalAnswered": {
+          "type": "integer",
+          "description": "Total quiz questions answered."
+        },
+        "totalCorrect": {
+          "type": "integer",
+          "description": "Total quiz questions answered correctly."
+        },
+        "campaignsCompleted": {
+          "type": "integer",
+          "description": "Total branching narrative campaigns completed."
+        },
+        "unlockedEndings": {
+          "type": "array",
+          "description": "Bounded list of unlocked campaign ending IDs (max 20)."
+        },
+        "timerEnabled": {
+          "type": "boolean",
+          "description": "Whether the tactical countdown timer is enabled."
+        },
+        "hapticsEnabled": {
+          "type": "boolean",
+          "description": "Whether haptic feedback is enabled."
+        },
+        "darkTheme": {
+          "type": "boolean",
+          "description": "Whether Situation Room dark theme is enabled."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written on creation via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated on every mutation via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "bestScore",
+        "bestStreak",
+        "totalGames",
+        "totalAnswered",
+        "totalCorrect",
+        "campaignsCompleted",
+        "unlockedEndings",
+        "timerEnabled",
+        "hapticsEnabled",
+        "darkTheme",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TheaterMasteryDoc": {
+      "title": "TheaterMasteryDoc",
+      "description": "Per-category quiz accuracy and mastery stats for a user.",
+      "type": "object",
+      "properties": {
+        "theaterCode": {
+          "type": "string",
+          "enum": ["CLM", "ENG", "CYB", "TRD", "HLT", "DIP"],
+          "description": "Short theater domain code."
+        },
+        "answered": {
+          "type": "integer",
+          "description": "Total questions answered in this theater."
+        },
+        "correct": {
+          "type": "integer",
+          "description": "Total questions answered correctly in this theater."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["theaterCode", "answered", "correct", "createdAt", "updatedAt"]
+    },
+    "MissionHistoryDoc": {
+      "title": "MissionHistoryDoc",
+      "description": "Immutable record of a completed quiz briefing or branching narrative campaign.",
+      "type": "object",
+      "properties": {
+        "sessionType": {
+          "type": "string",
+          "enum": ["QUIZ", "CAMPAIGN"],
+          "description": "Type of completed session."
+        },
+        "title": {
+          "type": "string",
+          "description": "Mode, theater, or campaign title."
+        },
+        "outcome": {
+          "type": "string",
+          "description": "Rank earned or branching campaign ending title."
+        },
+        "score": {
+          "type": "integer",
+          "description": "Final run score."
+        },
+        "detailSummary": {
+          "type": "string",
+          "description": "Compact accuracy or branching pathway tag summary."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["sessionType", "title", "outcome", "score", "detailSummary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProgressDoc" },
+      "description": "Owner-isolated analyst progress document and preferences."
+    },
+    "/users/{userId}/theaters/{theaterCode}": {
+      "schema": { "$ref": "#/entities/TheaterMasteryDoc" },
+      "description": "Owner-isolated mastery metrics per crisis theater."
+    },
+    "/users/{userId}/history/{sessionId}": {
+      "schema": { "$ref": "#/entities/MissionHistoryDoc" },
+      "description": "Owner-isolated immutable log of completed quizzes and branching campaign endings."
+    }
+  }
+}

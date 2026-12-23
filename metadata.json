@@ -1,0 +1,6 @@
+{
+  "name": "World Pulse",
+  "description": "A modern world crisis quiz and branching narrative game where your strategic decisions trigger follow-up global challenges and reshape the ending.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

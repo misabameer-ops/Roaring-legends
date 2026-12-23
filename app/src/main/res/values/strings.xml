@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">World Pulse</string>
+    <string name="nav_home">Command</string>
+    <string name="nav_campaigns">Campaign</string>
+    <string name="nav_theaters">Theaters</string>
+    <string name="nav_stats">Dossier</string>
+    <string name="cd_hero_map">Situation room world crisis map</string>
+    <string name="cd_campaign_art">Campaign theater illustration</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_timer">Remaining briefing timer</string>
+    <string name="cd_streak">Current streak</string>
+    <string name="cd_lives">Response tokens remaining</string>
+    <string name="cd_stability">Global stability index</string>
+    <string name="cd_hint">Analyst intelligence hint</string>
+    <string name="cd_trim">Eliminate two wrong options</string>
+</resources>

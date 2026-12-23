@@ -1,0 +1,2365 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>World Pulse — Global Crisis Quiz &amp; Branching Strategy</title>
+<style>
+  :root {
+    --bg: #0C1118;
+    --surface: #131B26;
+    --surface-high: #1A2534;
+    --surface-highest: #233145;
+    --border: #2B3B52;
+    --border-subtle: #1E2B3D;
+    --ink: #F1F5F9;
+    --muted: #94A3B8;
+    --dim: #64748B;
+    --amber: #F59E0B;
+    --amber-soft: #3A2A10;
+    --amber-bright: #FBBF24;
+    --teal: #14B8A6;
+    --teal-soft: #0F2E2D;
+    --teal-bright: #2DD4BF;
+    --coral: #EF4444;
+    --coral-soft: #3A181B;
+    --coral-bright: #F87171;
+    --sky: #38BDF8;
+    --sky-soft: #102A3A;
+    --violet: #A78BFA;
+    --violet-soft: #241E3A;
+    --lime: #84CC16;
+    --lime-soft: #1F2E14;
+    --grid-line: rgba(56, 189, 248, 0.055);
+    --shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+    --font-display: "Space Grotesk", "Inter", system-ui, -apple-system, sans-serif;
+    --font-body: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  [data-theme="light"] {
+    --bg: #F5F3EE;
+    --surface: #FFFFFF;
+    --surface-high: #ECE9E1;
+    --surface-highest: #E1DDD3;
+    --border: #D6D1C6;
+    --border-subtle: #E5E1D8;
+    --ink: #0F172A;
+    --muted: #475569;
+    --dim: #64748B;
+    --amber: #B45309;
+    --amber-soft: #FEF3C7;
+    --amber-bright: #92400E;
+    --teal: #0F766E;
+    --teal-soft: #CCFBF1;
+    --teal-bright: #0D9488;
+    --coral: #B91C1C;
+    --coral-soft: #FEE2E2;
+    --coral-bright: #DC2626;
+    --sky: #0369A1;
+    --sky-soft: #E0F2FE;
+    --violet: #6D28D9;
+    --violet-soft: #EDE9FE;
+    --lime: #4D7C0F;
+    --lime-soft: #ECFCCB;
+    --grid-line: rgba(15, 23, 42, 0.045);
+    --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    min-height: 100%;
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 36px 36px;
+  }
+
+  button {
+    font-family: inherit;
+    color: inherit;
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+
+  button:focus-visible {
+    outline: 2px solid var(--sky);
+    outline-offset: 2px;
+  }
+
+  .app-shell {
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* Sidebar (desktop) */
+  .sidebar {
+    width: 248px;
+    flex-shrink: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 20px 14px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 10px 20px;
+    border-bottom: 1px solid var(--border-subtle);
+    margin-bottom: 16px;
+  }
+
+  .brand-mark {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--surface-high);
+    border: 1px solid var(--border);
+    display: grid;
+    place-items: center;
+    color: var(--teal);
+  }
+
+  .brand-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.08rem;
+    letter-spacing: -0.02em;
+  }
+
+  .brand-sub {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+  }
+
+  .nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 10px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--muted);
+    transition: background 0.15s ease, color 0.15s ease;
+    text-align: left;
+  }
+
+  .nav-btn:hover { background: var(--surface-high); color: var(--ink); }
+  .nav-btn.active { background: var(--amber-soft); color: var(--amber-bright); border: 1px solid rgba(245,158,11,0.3); }
+
+  .sidebar-footer {
+    padding: 12px 10px 0;
+    border-top: 1px solid var(--border-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--dim);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .theme-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--surface-high);
+    border: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--ink);
+  }
+
+  /* Mobile Bottom Nav */
+  .bottom-nav {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    z-index: 40;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  }
+
+  .bottom-nav-inner {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+  }
+
+  .bottom-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 8px 4px;
+    border-radius: 10px;
+    color: var(--muted);
+    font-size: 0.68rem;
+    font-weight: 600;
+  }
+  .bottom-btn.active { color: var(--amber-bright); background: var(--amber-soft); }
+
+  /* Main Area */
+  .main {
+    flex: 1;
+    min-width: 0;
+    padding: 28px 32px 60px;
+    max-width: 1040px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--amber-bright);
+    margin-bottom: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pulse-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--teal);
+    box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.7);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.65); }
+    70% { box-shadow: 0 0 0 8px rgba(20, 184, 166, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(20, 184, 166, 0); }
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+  }
+
+  h1 { font-size: clamp(1.65rem, 3vw, 2.25rem); line-height: 1.15; }
+  h2 { font-size: 1.35rem; line-height: 1.25; }
+  h3 { font-size: 1.05rem; line-height: 1.3; }
+
+  .lead {
+    color: var(--muted);
+    font-size: 0.95rem;
+    max-width: 60ch;
+    margin-top: 6px;
+  }
+
+  /* Surfaces & Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .card-flat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+  }
+
+  .hero-card {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--surface) 0%, var(--surface-high) 100%);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+    margin-bottom: 22px;
+    box-shadow: var(--shadow);
+  }
+
+  .hero-radar {
+    position: absolute;
+    right: -30px;
+    top: -20px;
+    width: 340px;
+    height: 220px;
+    opacity: 0.35;
+    pointer-events: none;
+  }
+
+  .hero-content { position: relative; z-index: 1; max-width: 580px; }
+
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 18px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 0.92rem;
+    transition: transform 0.1s ease, background 0.15s ease, opacity 0.15s ease;
+    min-height: 46px;
+  }
+
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .btn-primary {
+    background: var(--amber);
+    color: #0C1118;
+  }
+  .btn-primary:hover:not(:disabled) { background: var(--amber-bright); }
+
+  .btn-teal {
+    background: var(--teal);
+    color: #06211E;
+  }
+  .btn-teal:hover:not(:disabled) { background: var(--teal-bright); }
+
+  .btn-secondary {
+    background: var(--surface-high);
+    border: 1px solid var(--border);
+    color: var(--ink);
+  }
+  .btn-secondary:hover:not(:disabled) { background: var(--surface-highest); }
+
+  .btn-danger {
+    background: var(--coral-soft);
+    border: 1px solid rgba(239,68,68,0.4);
+    color: var(--coral-bright);
+  }
+
+  /* Grids */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 26px 0 12px;
+    gap: 12px;
+  }
+
+  .mono-label {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* Tags / Chips */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    background: var(--surface-high);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .chip-amber { background: var(--amber-soft); color: var(--amber-bright); border-color: rgba(245,158,11,0.35); }
+  .chip-teal { background: var(--teal-soft); color: var(--teal-bright); border-color: rgba(20,184,166,0.35); }
+  .chip-coral { background: var(--coral-soft); color: var(--coral-bright); border-color: rgba(239,68,68,0.35); }
+  .chip-sky { background: var(--sky-soft); color: var(--sky); border-color: rgba(56,189,248,0.35); }
+  .chip-violet { background: var(--violet-soft); color: var(--violet); border-color: rgba(167,139,250,0.35); }
+  .chip-lime { background: var(--lime-soft); color: var(--lime); border-color: rgba(132,204,22,0.35); }
+
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .filter-btn {
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    min-height: 38px;
+  }
+  .filter-btn.active { background: var(--amber-soft); border-color: var(--amber); color: var(--amber-bright); }
+
+  /* Stat Tiles */
+  .stat-tile {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+  }
+  .stat-val {
+    font-family: var(--font-mono);
+    font-size: 1.45rem;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-top: 4px;
+  }
+
+  /* Meters & Bars */
+  .bar-track {
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--surface-highest);
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.35s ease;
+  }
+
+  .meter-card {
+    background: var(--surface-high);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .meter-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .meter-val {
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  .delta-pos { color: var(--teal-bright); font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; }
+  .delta-neg { color: var(--coral-bright); font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; }
+
+  /* Clickable mode/theater/campaign cards */
+  .interactive-card {
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    transition: border-color 0.15s ease, transform 0.12s ease, background 0.15s ease;
+  }
+  .interactive-card:hover { border-color: var(--amber); background: var(--surface-high); transform: translateY(-1px); }
+
+  /* Quiz & Choice Options */
+  .option-list { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+
+  .option-btn {
+    width: 100%;
+    text-align: left;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    transition: border-color 0.15s ease, background 0.15s ease, opacity 0.15s ease;
+    min-height: 56px;
+  }
+  .option-btn:hover:not(:disabled) { border-color: var(--sky); background: var(--surface-high); }
+  .option-btn.eliminated { opacity: 0.28; text-decoration: line-through; cursor: not-allowed; }
+  .option-btn.correct { background: var(--teal-soft); border-color: var(--teal); }
+  .option-btn.wrong { background: var(--coral-soft); border-color: var(--coral); }
+  .option-btn.selected-neutral { background: var(--amber-soft); border-color: var(--amber); }
+
+  .opt-key {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--surface-high);
+    border: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .option-btn.correct .opt-key { background: var(--teal); color: #06211E; border-color: var(--teal); }
+  .option-btn.wrong .opt-key { background: var(--coral); color: #fff; border-color: var(--coral); }
+
+  /* Session top HUD */
+  .session-hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+
+  .hud-stats { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+  .timer-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-family: var(--font-mono);
+    font-size: 0.86rem;
+    font-weight: 700;
+  }
+  .timer-badge.urgent { border-color: var(--coral); background: var(--coral-soft); color: var(--coral-bright); }
+
+  .debrief-box {
+    margin-top: 18px;
+    border-radius: 14px;
+    padding: 16px 18px;
+    border: 1px solid var(--border);
+    background: var(--surface-high);
+  }
+  .debrief-box.ok { border-color: rgba(20,184,166,0.5); background: var(--teal-soft); }
+  .debrief-box.bad { border-color: rgba(239,68,68,0.5); background: var(--coral-soft); }
+
+  .metric-callout {
+    display: inline-flex;
+    flex-direction: column;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    margin-top: 12px;
+  }
+
+  .trigger-banner {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    border-radius: 10px;
+    background: var(--violet-soft);
+    border: 1px solid rgba(167,139,250,0.4);
+    color: var(--violet);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+
+  /* Timeline / History */
+  .timeline { display: flex; flex-direction: column; gap: 10px; }
+  .timeline-item {
+    border: 1px solid var(--border);
+    background: var(--surface-high);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .ending-card {
+    border-radius: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    background: var(--surface-high);
+  }
+  .ending-card.locked { opacity: 0.72; border-style: dashed; }
+
+  /* Switch row */
+  .setting-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .setting-row:last-child { border-bottom: none; }
+
+  .switch {
+    position: relative;
+    width: 48px;
+    height: 28px;
+    border-radius: 999px;
+    background: var(--surface-highest);
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+    transition: background 0.15s ease;
+  }
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    background: var(--ink);
+    transition: transform 0.15s ease;
+  }
+  .switch.on { background: var(--teal); border-color: var(--teal); }
+  .switch.on::after { transform: translateX(20px); background: #06211E; }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    display: grid;
+    place-items: center;
+    z-index: 100;
+    padding: 16px;
+  }
+  .modal-card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 22px;
+    box-shadow: var(--shadow);
+  }
+
+  .muted { color: var(--muted); }
+  .small { font-size: 0.86rem; }
+  .tiny { font-size: 0.76rem; }
+  .mt-1 { margin-top: 6px; }
+  .mt-2 { margin-top: 12px; }
+  .mt-3 { margin-top: 18px; }
+  .row-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .row-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .token-dots { display: inline-flex; gap: 5px; align-items: center; }
+  .token-dot { width: 10px; height: 10px; border-radius: 999px; background: var(--coral); }
+  .token-dot.empty { background: var(--surface-highest); border: 1px solid var(--border); }
+
+  @media (max-width: 860px) {
+    .sidebar { display: none; }
+    .bottom-nav { display: block; }
+    .main { padding: 20px 16px 96px; }
+    .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hero-card { padding: 20px; }
+    .hero-radar { display: none; }
+  }
+
+  @media (max-width: 560px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" aria-label="Primary Navigation">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">World Pulse</div>
+        <div class="brand-sub">Situation Room</div>
+      </div>
+    </div>
+    <nav class="nav-list" id="sidebar-nav"></nav>
+    <div class="sidebar-footer">
+      <button class="theme-pill" id="sidebar-theme-btn" type="button"></button>
+      <div>LOCAL STORAGE • NO SIGN-IN</div>
+    </div>
+  </aside>
+
+  <main class="main" id="main-root"></main>
+</div>
+
+<nav class="bottom-nav" aria-label="Mobile Navigation">
+  <div class="bottom-nav-inner" id="bottom-nav"></div>
+</nav>
+
+<div id="modal-root"></div>
+
+<script>
+"use strict";
+
+// =====================================================================
+// DATA — Ported directly from CrisisQuestionBank.kt & CampaignStoryBank.kt
+// =====================================================================
+
+const STORAGE_KEY = "world_pulse_web_v1";
+
+const CATEGORIES = {
+  CLIMATE_WATER: { id: "CLIMATE_WATER", displayName: "Climate & Water", shortName: "Climate", code: "CLM", subtitle: "Tipping points, rivers, extreme heat & adaptation", alertLevel: "HIGH", chipClass: "chip-teal", accent: "var(--teal)" },
+  ENERGY_GRID: { id: "ENERGY_GRID", displayName: "Energy & Grid", shortName: "Energy", code: "ENG", subtitle: "Solar surge, batteries, critical minerals & SMRs", alertLevel: "ELEVATED", chipClass: "chip-lime", accent: "var(--lime)" },
+  CYBER_AI: { id: "CYBER_AI", displayName: "Cyber & AI Safety", shortName: "Cyber/AI", code: "CYB", subtitle: "Subsea cables, deepfakes, chips & AI governance", alertLevel: "CRITICAL", chipClass: "chip-violet", accent: "var(--violet)" },
+  TRADE_ECONOMY: { id: "TRADE_ECONOMY", displayName: "Trade & Economy", shortName: "Trade", code: "TRD", subtitle: "Maritime chokepoints, sovereign debt & nearshoring", alertLevel: "HIGH", chipClass: "chip-amber", accent: "var(--amber)" },
+  GLOBAL_HEALTH: { id: "GLOBAL_HEALTH", displayName: "Global Health", shortName: "Health", code: "HLT", subtitle: "AMR resistance, heat mortality & vaccine logistics", alertLevel: "ELEVATED", chipClass: "chip-coral", accent: "var(--coral)" },
+  DIPLOMACY_SECURITY: { id: "DIPLOMACY_SECURITY", displayName: "Diplomacy & Space", shortName: "Security", code: "DIP", subtitle: "Orbital debris, Arctic routes & food corridors", alertLevel: "HIGH", chipClass: "chip-sky", accent: "var(--sky)" },
+};
+
+const DIFFICULTIES = {
+  STABILIZED: { id: "STABILIZED", label: "Analyst", points: 100, timerSeconds: 28, order: 0 },
+  ELEVATED: { id: "ELEVATED", label: "Director", points: 140, timerSeconds: 24, order: 1 },
+  CRITICAL: { id: "CRITICAL", label: "Red Alert", points: 180, timerSeconds: 20, order: 2 },
+};
+
+const QUESTIONS = [
+  // CLIMATE & WATER
+  { id: "clm_1", category: "CLIMATE_WATER", difficulty: "STABILIZED", alertTag: "THERMAL RECORD", region: "GLOBAL", yearLabel: "2024–2026",
+    prompt: "Under the 2015 Paris Agreement, what long-term global warming threshold do countries aim to hold 'well below' above pre-industrial levels?",
+    options: ["2.0°C (with efforts toward 1.5°C)", "3.0°C (with efforts toward 2.5°C)", "1.0°C fixed hard ceiling", "4.0°C for industrialized nations"],
+    correctIndex: 0, hint: "Climate summits frequently cite two decimal benchmarks, one half a degree lower than the other.",
+    debrief: "The Paris Agreement targets well below 2°C and pursues efforts to limit warming to 1.5°C. Every extra 0.1°C increases extreme heatwaves, sea-level rise, and agricultural stress.",
+    keyMetricValue: "1.5°C", keyMetricLabel: "Paris stretch goal" },
+  { id: "clm_2", category: "CLIMATE_WATER", difficulty: "ELEVATED", alertTag: "RIVER BASIN ALERT", region: "EAST AFRICA", yearLabel: "TRANSBOUNDARY",
+    prompt: "Which major Nile River hydroelectric project has created prolonged diplomatic tension between Ethiopia, Sudan, and Egypt?",
+    options: ["Grand Ethiopian Renaissance Dam (GERD)", "Aswan High Reservoir Expansion", "Kariba North Basin Barrage", "Inga III Coastal Weir"],
+    correctIndex: 0, hint: "Located on the Blue Nile in Ethiopia, its acronym is four letters starting with G.",
+    debrief: "Ethiopia views the GERD as vital for electrifying millions, while downstream Egypt worries about water security during prolonged droughts. Transboundary water treaties are becoming central to modern geopolitics.",
+    keyMetricValue: "5,150 MW", keyMetricLabel: "Planned peak capacity" },
+  { id: "clm_3", category: "CLIMATE_WATER", difficulty: "CRITICAL", alertTag: "CARBON BORDER", region: "EUROPE / GLOBAL", yearLabel: "POLICY SHIFT",
+    prompt: "What is the primary purpose of the EU's Carbon Border Adjustment Mechanism (CBAM)?",
+    options: ["To tax high-emission imports so domestic producers don't face unfair carbon leakage", "To ban all container ships entering European ports", "To subsidize coal plants during winter peaks", "To replace customs duties on digital software"],
+    correctIndex: 0, hint: "It targets steel, cement, aluminum, and fertilizers imported from countries without comparable carbon pricing.",
+    debrief: "CBAM puts a carbon price on energy-intensive imports to stop industries from relocating solely to avoid climate rules, pushing trading partners worldwide to adopt emissions pricing.",
+    keyMetricValue: "6 Sectors", keyMetricLabel: "Initial covered imports" },
+  { id: "clm_4", category: "CLIMATE_WATER", difficulty: "STABILIZED", alertTag: "OCEAN CURRENTS", region: "NORTH ATLANTIC", yearLabel: "TIPPING POINT",
+    prompt: "Which Atlantic ocean circulation system is closely monitored because rapid Arctic meltwater could weaken it and disrupt weather across Europe and the Americas?",
+    options: ["AMOC (Atlantic Meridional Overturning Circulation)", "Pacific Ring Thermocline", "Indian Monsoon Vortex", "Antarctic Halocline Ring"],
+    correctIndex: 0, hint: "It acts as a planetary conveyor belt carrying warm tropical surface water northward.",
+    debrief: "A significant slowdown in the AMOC would bring harsher winters to parts of Northern Europe, alter tropical monsoon belts, and accelerate sea-level rise along the U.S. East Coast.",
+    keyMetricValue: "1,000+ yrs", keyMetricLabel: "Full overturn timescale" },
+  { id: "clm_5", category: "CLIMATE_WATER", difficulty: "ELEVATED", alertTag: "WATER STRESS", region: "CENTRAL AMERICA", yearLabel: "CHOKEPOINT",
+    prompt: "Why did the Panama Canal sharply restrict daily ship transits during severe El Niño droughts?",
+    options: ["Its locks rely on freshwater from Lake Gatun, which also supplies drinking water", "Seawater salinity corroded steel hull sensors", "Container ships switched exclusively to nuclear propulsion", "Pacific tides reversed permanently during drought"],
+    correctIndex: 0, hint: "Unlike the Suez Canal, Panama is not at sea level and uses massive freshwater locks.",
+    debrief: "Each vessel passing through the Panama Canal uses roughly 50 million gallons of fresh water. When rainfall plunges, global shipping directly competes with municipal drinking water supplies.",
+    keyMetricValue: "~50M gal", keyMetricLabel: "Freshwater per transit" },
+  { id: "clm_6", category: "CLIMATE_WATER", difficulty: "CRITICAL", alertTag: "AQUIFER DEPLETION", region: "GLOBAL", yearLabel: "FOOD NEXUS",
+    prompt: "Roughly what share of global freshwater withdrawals is consumed by agriculture and irrigation?",
+    options: ["Around 70%", "Around 15%", "Around 35%", "Over 95%"],
+    correctIndex: 0, hint: "It far outweighs both industrial manufacturing and household tap water.",
+    debrief: "Agriculture accounts for roughly 70% of global freshwater withdrawals. Drought-driven aquifer loss turns water scarcity immediately into rising food prices and regional instability.",
+    keyMetricValue: "~70%", keyMetricLabel: "Agricultural water share" },
+
+  // ENERGY & GRID
+  { id: "eng_1", category: "ENERGY_GRID", difficulty: "STABILIZED", alertTag: "CRITICAL MINERALS", region: "GLOBAL SUPPLY", yearLabel: "TRANSITION",
+    prompt: "Which metal is the cornerstone ingredient inside almost all modern electric vehicle and utility-scale grid battery packs?",
+    options: ["Lithium", "Titanium", "Lead-tin alloy", "Tungsten"],
+    correctIndex: 0, hint: "Australia, Chile, and Argentina hold major reserves, often called 'white gold'.",
+    debrief: "Lithium's high electrochemical potential makes lightweight rechargeable storage possible. While mining is geographically concentrated, refining capacity is even more concentrated in a handful of nations.",
+    keyMetricValue: "3–5x", keyMetricLabel: "Projected demand growth" },
+  { id: "eng_2", category: "ENERGY_GRID", difficulty: "ELEVATED", alertTag: "GRID BOTTLENECK", region: "NORTH AMERICA / EU", yearLabel: "INFRASTRUCTURE",
+    prompt: "According to energy agencies, what is currently the single biggest physical bottleneck slowing renewable power from connecting to grids?",
+    options: ["Transmission lines and interconnection queues", "Insufficient sunlight hours in equatorial zones", "Shortage of glass for solar rooftops", "Lack of commercial inverter software"],
+    correctIndex: 0, hint: "Building clean generation takes 1–3 years; building high-voltage towers across regions takes much longer.",
+    debrief: "Hundreds of gigawatts of wind, solar, and battery projects wait years in grid interconnection queues because high-voltage transmission permits and transformers lag far behind generation buildout.",
+    keyMetricValue: "2,000+ GW", keyMetricLabel: "Global queue backlog" },
+  { id: "eng_3", category: "ENERGY_GRID", difficulty: "CRITICAL", alertTag: "DATA CENTER LOAD", region: "GLOBAL", yearLabel: "AI DEMAND",
+    prompt: "Why have hyperscale cloud operators begun signing long-term power agreements with nuclear utilities?",
+    options: ["AI training and cloud campuses require continuous, carbon-free 24/7 baseload electricity", "Nuclear fuel automatically cools server racks without water", "Solar panels cannot operate inside industrial zones", "International law bans fossil power for software companies"],
+    correctIndex: 0, hint: "Unlike intermittent wind or sun, data centers run at near-constant load day and night.",
+    debrief: "Surging AI compute clusters need reliable round-the-clock power alongside net-zero commitments, spurring renewed investment in restarted reactors and small modular reactors (SMRs).",
+    keyMetricValue: "24/7", keyMetricLabel: "Baseload reliability need" },
+  { id: "eng_4", category: "ENERGY_GRID", difficulty: "STABILIZED", alertTag: "SOLAR BOOM", region: "GLOBAL", yearLabel: "2020s SHIFT",
+    prompt: "What is the main grid-stability role of utility-scale lithium-iron-phosphate (LFP) battery farms?",
+    options: ["Storing excess midday solar power and discharging it during evening peak demand", "Increasing the altitude of transmission towers", "Burning surplus natural gas underground", "Preventing thunderstorms over power plants"],
+    correctIndex: 0, hint: "Think of smoothing out the famous 'duck curve' when the sun sets and homes turn on appliances.",
+    debrief: "Plummeting LFP battery costs let grid operators absorb cheap midday solar and dispatch steady power after sunset, cutting reliance on expensive gas peaker plants.",
+    keyMetricValue: "4–8 hrs", keyMetricLabel: "Typical grid shift window" },
+  { id: "eng_5", category: "ENERGY_GRID", difficulty: "ELEVATED", alertTag: "LNG MARKET", region: "EUROPE / ASIA", yearLabel: "ENERGY SECURITY",
+    prompt: "How did Europe largely replace lost pipeline gas supplies after 2022?",
+    options: ["Seaborne liquefied natural gas (LNG) imports, storage rules, and accelerated renewables", "Direct undersea oil pipelines from Australia", "Shutting down all residential heating during winter", "Importing compressed coal slurry via rail"],
+    correctIndex: 0, hint: "It required building floating regasification terminals along coastal ports rapidly.",
+    debrief: "By combining flexible LNG cargos, strict storage mandates, energy efficiency savings, and rapid wind/solar deployment, Europe weathered the shock—though global LNG competition grew tighter.",
+    keyMetricValue: "90%+", keyMetricLabel: "Pre-winter storage target" },
+  { id: "eng_6", category: "ENERGY_GRID", difficulty: "CRITICAL", alertTag: "MINERAL CONCENTRATION", region: "CENTRAL AFRICA", yearLabel: "SUPPLY CHAIN",
+    prompt: "Which nation supplies roughly 70% of the world's mined cobalt used in many high-density batteries and superalloys?",
+    options: ["Democratic Republic of the Congo (DRC)", "Norway", "Japan", "New Zealand"],
+    correctIndex: 0, hint: "Located in Central Africa, it is the dominant hub of the global 'Copperbelt'.",
+    debrief: "The DRC's massive cobalt reserves raise urgent supply-resilience and human-rights traceability priorities, pushing automakers toward LFP chemistries that require no cobalt at all.",
+    keyMetricValue: "~70%", keyMetricLabel: "Global mined cobalt share" },
+
+  // CYBER & AI SAFETY
+  { id: "cyb_1", category: "CYBER_AI", difficulty: "STABILIZED", alertTag: "BACKBONE RISK", region: "OCEANS GLOBAL", yearLabel: "INFRASTRUCTURE",
+    prompt: "Approximately what percentage of all intercontinental internet traffic travels through undersea fiber-optic cables rather than satellites?",
+    options: ["Over 95%", "About 40%", "About 60%", "Less than 20%"],
+    correctIndex: 0, hint: "Satellites handle niche links and backup, while glass fibers on the seabed carry virtually everything.",
+    debrief: "Over 95% of international internet and financial messaging flows through roughly 500+ submarine cables. Most disruptions come from ship anchors and fishing gear, making cable repair ships strategic assets.",
+    keyMetricValue: "95%+", keyMetricLabel: "Intercontinental data share" },
+  { id: "cyb_2", category: "CYBER_AI", difficulty: "ELEVATED", alertTag: "CHIP GEOPOLITICS", region: "EUROPE / TAIWAN", yearLabel: "LITHOGRAPHY",
+    prompt: "Which single company in the Netherlands manufactures the Extreme Ultraviolet (EUV) lithography machines required to produce the world's most advanced AI chips?",
+    options: ["ASML", "Siemens Energy", "Ericsson", "Bosch"],
+    correctIndex: 0, hint: "Its four-letter name originates from 'Advanced Semiconductor Materials Lithography'.",
+    debrief: "ASML sits at one of the narrowest chokepoints in modern technology: its EUV tools integrate optics, lasers, and software from hundreds of global suppliers to etch circuits smaller than viruses.",
+    keyMetricValue: "100%", keyMetricLabel: "EUV market share" },
+  { id: "cyb_3", category: "CYBER_AI", difficulty: "CRITICAL", alertTag: "AI GOVERNANCE", region: "GLOBAL", yearLabel: "STANDARDS",
+    prompt: "What core approach does the EU AI Act use to regulate artificial intelligence systems?",
+    options: ["A risk-based tier system with stricter obligations for high-risk and prohibited uses", "A complete ban on all commercial neural networks", "Self-certification limited strictly to open-source code", "A flat tax based only on screen resolution"],
+    correctIndex: 0, hint: "Spam filters face minimal rules, while biometric surveillance and medical diagnostics face heavy scrutiny.",
+    debrief: "Risk-tiered governance seeks to protect safety, civil rights, and transparency in critical domains without stalling low-risk innovation, influencing regulatory frameworks globally.",
+    keyMetricValue: "4 Tiers", keyMetricLabel: "Risk classification model" },
+  { id: "cyb_4", category: "CYBER_AI", difficulty: "STABILIZED", alertTag: "DISINFORMATION", region: "GLOBAL ELECTIONS", yearLabel: "INFORMATION",
+    prompt: "Which technical standard helps newsrooms and platforms verify the provenance and edit history of photos, audio, and video?",
+    options: ["Content Credentials (C2PA)", "POP3 Mail Header", "ASCII Parity Bit", "IPv4 Subnet Mask"],
+    correctIndex: 0, hint: "It attaches cryptographically signed metadata like a digital nutrition label.",
+    debrief: "C2PA cryptographic manifests let cameras and editing tools sign who created media and what changed, helping citizens distinguish authentic journalism from deceptive deepfakes.",
+    keyMetricValue: "C2PA", keyMetricLabel: "Provenance open standard" },
+  { id: "cyb_5", category: "CYBER_AI", difficulty: "ELEVATED", alertTag: "RANSOMWARE", region: "HEALTHCARE / GRID", yearLabel: "CYBER DEFENSE",
+    prompt: "Why do cybersecurity agencies emphasize 'offline immutable backups' as the top defense against ransomware?",
+    options: ["Attackers cannot encrypt or delete disconnected recovery copies, allowing clean restoration", "They boost public Wi-Fi download speeds", "They automatically trace hacker bank accounts", "They remove the need for software updates"],
+    correctIndex: 0, hint: "If a hospital or utility can restore cleanly without paying, extortion loses leverage.",
+    debrief: "Air-gapped, tested backups break the extortion loop during ransomware attacks against hospitals, water utilities, and ports—turning a potential catastrophe into a manageable outage.",
+    keyMetricValue: "3-2-1", keyMetricLabel: "Backup resilience rule" },
+  { id: "cyb_6", category: "CYBER_AI", difficulty: "CRITICAL", alertTag: "QUANTUM RISK", region: "GLOBAL FINANCE", yearLabel: "ENCRYPTION",
+    prompt: "What threat does 'Harvest Now, Decrypt Later' describe in modern cybersecurity?",
+    options: ["Stealing encrypted data today with the goal of decrypting it once future quantum computers mature", "Scraping open weather forecasts for crop futures", "Archiving expired credit card bills in warehouses", "Mining cryptocurrency using smart refrigerators"],
+    correctIndex: 0, hint: "Long-lived state secrets and medical records remain sensitive for decades.",
+    debrief: "Standards bodies like NIST have already finalized post-quantum cryptography algorithms so banks, governments, and messaging apps can migrate before cryptographically relevant quantum computers arrive.",
+    keyMetricValue: "PQC", keyMetricLabel: "Post-quantum migration" },
+
+  // TRADE & ECONOMY
+  { id: "trd_1", category: "TRADE_ECONOMY", difficulty: "STABILIZED", alertTag: "CHOKEPOINT", region: "RED SEA / EGYPT", yearLabel: "MARITIME",
+    prompt: "When container ships divert around Africa's Cape of Good Hope instead of using the Suez Canal, roughly how much extra transit time is added to an Asia–Europe voyage?",
+    options: ["About 10 to 14 days each way", "Less than 12 hours", "About 6 months", "No difference at all"],
+    correctIndex: 0, hint: "Adding thousands of extra nautical miles ties up fleet capacity and pushes freight rates higher.",
+    debrief: "The Red Sea/Suez corridor normally handles roughly 12% of global trade. Diverting around the Cape absorbs global shipping capacity, burns extra fuel, and creates delayed arrivals in European ports.",
+    keyMetricValue: "~12%", keyMetricLabel: "Normal Suez trade share" },
+  { id: "trd_2", category: "TRADE_ECONOMY", difficulty: "ELEVATED", alertTag: "TRADE SHIFT", region: "GLOBAL", yearLabel: "SUPPLY CHAINS",
+    prompt: "What does the economic term 'friend-shoring' (or 'de-risking') describe?",
+    options: ["Shifting supply chains toward politically aligned partners while keeping selective trade ties", "Eliminating all international trade agreements permanently", "Moving every factory onto offshore cargo vessels", "Fixing domestic wages strictly to gold prices"],
+    correctIndex: 0, hint: "Governments aim to avoid single-country dependency for critical goods without total isolation.",
+    debrief: "Countries increasingly diversify manufacturing across 'China+1' hubs in Southeast Asia, Mexico, and Eastern Europe—trading peak cost efficiency for greater geopolitical resilience.",
+    keyMetricValue: "Multi-Hub", keyMetricLabel: "Resilience strategy" },
+  { id: "trd_3", category: "TRADE_ECONOMY", difficulty: "CRITICAL", alertTag: "DEBT STRESS", region: "EMERGING MARKETS", yearLabel: "MACRO RISK",
+    prompt: "Why do higher interest rates in major economies like the U.S. intensify debt pressure on developing nations?",
+    options: ["Many emerging economies borrow in U.S. dollars, making refinancing and interest payments far costlier", "Developing nations are banned from holding central banks", "Higher rates automatically erase domestic tax revenue", "Global cargo prices drop below zero"],
+    correctIndex: 0, hint: "A stronger dollar plus higher yields squeezes both debt service and essential food/fuel imports.",
+    debrief: "When debt service consumes a growing share of national budgets, countries face tough trade-offs between paying bondholders and funding healthcare, education, and climate adaptation.",
+    keyMetricValue: "USD Debt", keyMetricLabel: "Currency mismatch risk" },
+  { id: "trd_4", category: "TRADE_ECONOMY", difficulty: "STABILIZED", alertTag: "STRAIT MONITOR", region: "SOUTHEAST ASIA", yearLabel: "CHOKEPOINT",
+    prompt: "Which narrow waterway between Malaysia, Singapore, and Indonesia carries roughly a quarter to a third of global seaborne trade?",
+    options: ["Strait of Malacca", "Bering Strait", "Strait of Magellan", "English Channel"],
+    correctIndex: 0, hint: "It connects the Indian Ocean directly to the South China Sea.",
+    debrief: "The Strait of Malacca is one of the busiest maritime arteries on Earth, critical for East Asian energy imports and global electronics manufacturing exports.",
+    keyMetricValue: "~30%", keyMetricLabel: "Seaborne trade corridor" },
+  { id: "trd_5", category: "TRADE_ECONOMY", difficulty: "ELEVATED", alertTag: "PAYMENT SYSTEMS", region: "GLOBAL FINANCE", yearLabel: "FINTECH",
+    prompt: "Why are central banks investigating instant cross-border payment rails and digital currencies (CBDCs)?",
+    options: ["To lower remittance fees, speed up settlement, and reduce friction across correspondent banks", "To abolish retail banking worldwide", "To replace internet browsers with ATMs", "To eliminate all consumer privacy laws"],
+    correctIndex: 0, hint: "Sending money across borders often takes days and costs migrant workers significant fees.",
+    debrief: "Faster, interoperable cross-border payments can save billions in remittance costs for households in developing economies while improving financial stability.",
+    keyMetricValue: "~6.4%", keyMetricLabel: "Avg. remittance fee" },
+  { id: "trd_6", category: "TRADE_ECONOMY", difficulty: "CRITICAL", alertTag: "DEMOGRAPHICS", region: "EAST ASIA / EUROPE", yearLabel: "LONG-TERM SHIFT",
+    prompt: "Which structural challenge do rapidly aging economies like Japan, South Korea, and Italy share?",
+    options: ["A shrinking working-age population supporting rising pension and healthcare obligations", "Excessively rapid youth workforce expansion", "A total lack of urban transit networks", "Declining life expectancy below 50 years"],
+    correctIndex: 0, hint: "Low birth rates alter the 'dependency ratio' between workers and retirees.",
+    debrief: "Aging societies are responding through automation, AI productivity tools, higher retirement ages, family-support incentives, and targeted skilled migration.",
+    keyMetricValue: "1.3–0.7", keyMetricLabel: "Low fertility trend range" },
+
+  // GLOBAL HEALTH
+  { id: "hlt_1", category: "GLOBAL_HEALTH", difficulty: "STABILIZED", alertTag: "SILENT PANDEMIC", region: "GLOBAL", yearLabel: "BIOSECURITY",
+    prompt: "What is Antimicrobial Resistance (AMR), often warned about by the WHO?",
+    options: ["Bacteria and microbes evolving to survive medicines designed to kill them, making routine infections deadly", "An allergic reaction to sunscreen during summer heat", "A shortage of surgical masks during winter", "Vitamin deficiencies caused by urban lighting"],
+    correctIndex: 0, hint: "Overuse of antibiotics in both human medicine and livestock accelerates it.",
+    debrief: "AMR threatens modern surgery, cancer therapy, and routine infection care. Solutions combine antibiotic stewardship, rapid diagnostics, clean water, and new R&D incentives.",
+    keyMetricValue: "1M+ / yr", keyMetricLabel: "Estimated direct deaths" },
+  { id: "hlt_2", category: "GLOBAL_HEALTH", difficulty: "ELEVATED", alertTag: "EXTREME HEAT", region: "SOUTH ASIA / GLOBAL", yearLabel: "CLIMATE HEALTH",
+    prompt: "What metric combines air temperature and humidity to gauge when human sweat evaporation can no longer safely cool the body?",
+    options: ["Wet-bulb temperature", "Barometric wind index", "Dew-point altitude ratio", "Solar albedo grade"],
+    correctIndex: 0, hint: "Health scientists often track a reading around 31°C–35°C measured with a moistened thermometer.",
+    debrief: "High humidity blocks sweat evaporation, making even moderate-looking heat dangerous for outdoor workers. Cooling centers, shaded streets, and early-warning alerts save lives.",
+    keyMetricValue: "35°C WB", keyMetricLabel: "Human survivability limit" },
+  { id: "hlt_3", category: "GLOBAL_HEALTH", difficulty: "STABILIZED", alertTag: "DISEASE SURVEILLANCE", region: "GLOBAL CITIES", yearLabel: "EARLY WARNING",
+    prompt: "Why did public health agencies expand wastewater (sewage) surveillance worldwide?",
+    options: ["It detects community-level outbreaks days earlier without needing individual lab tests", "It converts drinking water directly into vaccines", "It replaces hospital emergency rooms completely", "It lowers municipal electricity prices"],
+    correctIndex: 0, hint: "Pathogen RNA sheds anonymously across an entire neighborhood's drainage network.",
+    debrief: "Wastewater testing provides an unbiased, cost-effective early warning radar for respiratory viruses, polio, and antimicrobial-resistant bacteria before hospital admissions spike.",
+    keyMetricValue: "5–7 days", keyMetricLabel: "Lead time over clinics" },
+  { id: "hlt_4", category: "GLOBAL_HEALTH", difficulty: "ELEVATED", alertTag: "ONE HEALTH", region: "TROPICAL ZONES", yearLabel: "ZOONOSIS",
+    prompt: "What does the 'One Health' framework recognize about preventing future pandemics?",
+    options: ["Human health, animal health, and ecosystem integrity are tightly interconnected", "Only space agencies should monitor hospital beds", "Every country should stop trading food completely", "Vaccines work only in cold climates"],
+    correctIndex: 0, hint: "Most emerging infectious diseases jump from wildlife to livestock or humans.",
+    debrief: "Deforestation and wildlife stress raise spillover risk. One Health coordinates veterinarians, ecologists, and doctors together to stop outbreaks at their source.",
+    keyMetricValue: "~60%+", keyMetricLabel: "Zoonotic origin diseases" },
+  { id: "hlt_5", category: "GLOBAL_HEALTH", difficulty: "CRITICAL", alertTag: "LOGISTICS", region: "AFRICA / ASIA", yearLabel: "EQUITY",
+    prompt: "What is the biggest lesson from global vaccine distribution gaps during recent health emergencies?",
+    options: ["Building regional manufacturing hubs and resilient cold-chain networks prevents bottlenecks", "Storing all doses in a single airport hangar is fastest", "Eliminating health workers accelerates immunization", "Paper-only shipping labels outperform digital tracking"],
+    correctIndex: 0, hint: "Relying on just two or three exporting regions leaves lower-income countries waiting longest.",
+    debrief: "New mRNA and fill-and-finish facilities across Africa, Latin America, and Southeast Asia aim to turn global equity pledges into fast local production during the next emergency.",
+    keyMetricValue: "100 Days", keyMetricLabel: "Target rapid vaccine goal" },
+  { id: "hlt_6", category: "GLOBAL_HEALTH", difficulty: "ELEVATED", alertTag: "VECTOR SHIFT", region: "AMERICAS / EUROPE", yearLabel: "CLIMATE LINK",
+    prompt: "Why are mosquito-borne illnesses like dengue spreading to higher elevations and temperate regions?",
+    options: ["Warmer temperatures and shifting rainfall expand habitats where mosquitoes survive and breed", "Mosquitoes travel on commercial satellite dishes", "City subways generate tropical humidity year-round", "Airlines eliminated all cabin filtration systems"],
+    correctIndex: 0, hint: "Mild winters fail to kill off eggs, letting vector ranges creep northward and uphill.",
+    debrief: "Warming climates and rapid urbanization have driven record dengue surges across multiple continents, making urban drainage, vaccines, and Wolbachia control programs essential.",
+    keyMetricValue: "4B+", keyMetricLabel: "People at dengue risk" },
+
+  // DIPLOMACY & SPACE
+  { id: "dip_1", category: "DIPLOMACY_SECURITY", difficulty: "STABILIZED", alertTag: "ORBITAL DEBRIS", region: "LOW EARTH ORBIT", yearLabel: "SPACE SAFETY",
+    prompt: "What is the 'Kessler Syndrome' feared by satellite operators in Low Earth Orbit?",
+    options: ["A cascading chain reaction of collisions creating debris that makes vital orbits unusable", "Solar flares turning telescopes permanently blue", "Atmospheric oxygen freezing inside rocket engines", "Satellites drifting silently onto the Moon"],
+    correctIndex: 0, hint: "At 28,000 km/h, even a paint fleck carries destructive kinetic energy.",
+    debrief: "With tens of thousands of active satellites planned for comms, weather, and GPS, de-orbiting rules and debris tracking are critical to protecting everyday infrastructure on Earth.",
+    keyMetricValue: "28,000 km/h", keyMetricLabel: "LEO collision speed" },
+  { id: "dip_2", category: "DIPLOMACY_SECURITY", difficulty: "ELEVATED", alertTag: "ARCTIC FRONTIER", region: "HIGH NORTH", yearLabel: "GEOPOLITICS",
+    prompt: "Why is melting Arctic sea ice triggering intensified diplomatic and military competition among northern nations?",
+    options: ["It opens shorter seasonal shipping lanes and exposes access to subsea minerals and fisheries", "It creates land bridges connecting Europe directly to Australia", "It completely stops Earth's magnetic compasses", "It removes all icebergs from the Antarctic"],
+    correctIndex: 0, hint: "The Northern Sea Route can cut Asia–Europe transit distance substantially in summer months.",
+    debrief: "Faster Arctic warming multiplies strategic stakes over sea routes, search-and-rescue jurisdiction, and fragile ecosystems where governance norms are still evolving.",
+    keyMetricValue: "4x Faster", keyMetricLabel: "Arctic warming rate" },
+  { id: "dip_3", category: "DIPLOMACY_SECURITY", difficulty: "CRITICAL", alertTag: "FOOD SECURITY", region: "BLACK SEA / MENA", yearLabel: "CORRIDORS",
+    prompt: "Why do disruptions to grain and fertilizer exports in major breadbasket regions rapidly destabilize distant nations?",
+    options: ["Low-income import-dependent countries absorb price spikes immediately, squeezing household calories", "Supermarkets can grow wheat inside shipping containers overnight", "Fertilizer is only used to color decorative lawns", "Global grain reserves last 50 years without harvests"],
+    correctIndex: 0, hint: "When households spend 40–60% of income on food, price shocks ripple straight into social unrest.",
+    debrief: "Food corridors and diversified fertilizer supply chains act as silent pillars of international peace, preventing localized conflicts from sparking global hunger crises.",
+    keyMetricValue: "40–60%", keyMetricLabel: "Vulnerable household share" },
+  { id: "dip_4", category: "DIPLOMACY_SECURITY", difficulty: "STABILIZED", alertTag: "GPS SPOOFING", region: "AVIATION / MARITIME", yearLabel: "NAVIGATION",
+    prompt: "What risk does civilian GPS 'spoofing' pose to commercial airlines and cargo ships?",
+    options: ["Fake satellite signals feed aircraft or vessels false positions, risking navigation errors", "It permanently wipes out paper nautical charts", "It drains passenger phone batteries immediately", "It changes cabin air pressure directly"],
+    correctIndex: 0, hint: "Unlike jamming (blocking), spoofing sends a deceptive imitation signal.",
+    debrief: "Rising GNSS interference near conflict zones has pushed airlines to rely more heavily on inertial navigation, ground beacons, and multi-constellation cross-checks.",
+    keyMetricValue: "GNSS", keyMetricLabel: "Multi-signal backup need" },
+  { id: "dip_5", category: "DIPLOMACY_SECURITY", difficulty: "ELEVATED", alertTag: "ARMS CONTROL", region: "GLOBAL", yearLabel: "STABILITY",
+    prompt: "What is a primary diplomatic function of 'hotlines' and verification treaties between rival powers?",
+    options: ["To reduce miscalculation risks during sudden crises and maintain transparent compliance checks", "To replace all civilian telecom companies", "To eliminate the need for embassies worldwide", "To automate tax collection between allies"],
+    correctIndex: 0, hint: "In fast-moving crises, ambiguity and radar glitches can escalate dangerously without direct channels.",
+    debrief: "Military-to-military hotlines and reciprocal inspections remain vital guardrails even during tense rivalries, preventing false alarms from spiraling into unintended conflict.",
+    keyMetricValue: "Guardrail", keyMetricLabel: "Escalation brake role" },
+  { id: "dip_6", category: "DIPLOMACY_SECURITY", difficulty: "CRITICAL", alertTag: "DISPLACEMENT", region: "GLOBAL", yearLabel: "HUMANITARIAN",
+    prompt: "Over the past decade, global forcibly displaced populations have surpassed roughly what milestone worldwide?",
+    options: ["Over 110–120 million people", "Under 5 million people", "About 20 million people", "Over 2 billion people"],
+    correctIndex: 0, hint: "Driven by overlapping conflicts, economic collapse, and climate shocks, it exceeds the population of most nations.",
+    debrief: "Record displacement stretches humanitarian budgets and host-country infrastructure, highlighting the urgency of conflict prevention and climate resilience.",
+    keyMetricValue: "120M+", keyMetricLabel: "Forcibly displaced milestone" },
+];
+
+const CAMPAIGNS = [
+  {
+    id: "operation_chokepoint",
+    title: "Operation Chokepoint",
+    codeName: "CAMPAIGN 01",
+    tagline: "A Red Sea disruption cascades through ports, energy, and food. Every choice steers the next crisis.",
+    actsCount: 4,
+    primaryCategory: "TRADE_ECONOMY",
+    startNodeId: "oc_act1_strait",
+    nodes: {
+      oc_act1_strait: {
+        id: "oc_act1_strait", actNumber: 1, totalActs: 4, category: "TRADE_ECONOMY", codeTag: "ACT I • RED SEA",
+        location: "Bab el-Mandeb Strait", title: "Maritime Chokepoint Shutdown",
+        briefing: "Insurance rates just tripled overnight. Roughly 12% of global seaborne trade normally passes through this corridor. Your first directive reshapes the entire crisis cascade.",
+        keyFactBadge: "12% OF GLOBAL TRADE AT RISK", triggeredByLabel: null,
+        choices: [
+          { id: "oc_1_coalition", label: "Assemble a multilateral escort corridor", subLabel: "Share naval costs & protect commercial transit", isOptimalInsight: true, consequenceTag: "COALITION", consequenceSummary: "Escort convoy launched — insurers demand a sovereign risk treaty next.", intelNote: "Joint escort corridors preserve open-sea norms while lowering war-risk surcharges compared to unilateral action.", meterDelta: { stability: 10, economy: 8, trust: 12, resilience: 2 }, nextNodeId: "oc_act2_coalition" },
+          { id: "oc_1_reroute", label: "Mandate Cape of Good Hope rerouting", subLabel: "+10–14 days voyage time, protects crew safety", isOptimalInsight: false, consequenceTag: "BUFFER", consequenceSummary: "Ships diverted south — port congestion & cold-chain delays hit next.", intelNote: "Rerouting keeps crews safer immediately, yet consumes extra bunker fuel and ties up 8–10% of global container capacity.", meterDelta: { stability: 8, economy: -6, trust: 4, resilience: -10 }, nextNodeId: "oc_act2_congestion" },
+          { id: "oc_1_rail", label: "Fast-track overland rail & intermodal links", subLabel: "Invest in bypass corridors across partner states", isOptimalInsight: true, consequenceTag: "RAIL", consequenceSummary: "Freight shifted inland — border customs friction erupts next.", intelNote: "Multi-modal bypass corridors take coordination upfront but reduce permanent vulnerability to any single maritime strait.", meterDelta: { stability: 2, economy: 6, trust: 6, resilience: 14 }, nextNodeId: "oc_act2_rail" },
+          { id: "oc_1_reserves", label: "Release strategic fuel & diesel reserves", subLabel: "Calm spot markets while awaiting diplomatic clarity", isOptimalInsight: false, consequenceTag: "RESERVES", consequenceSummary: "Prices cool briefly — refinery margins & stock depletion spark panic.", intelNote: "Strategic reserve releases dampen acute spikes temporarily, buying time without resolving underlying transport disruption.", meterDelta: { stability: -4, economy: 10, trust: -6, resilience: -8 }, nextNodeId: "oc_act2_refinery" },
+        ],
+      },
+      oc_act2_coalition: {
+        id: "oc_act2_coalition", actNumber: 2, totalActs: 4, category: "DIPLOMACY_SECURITY", codeTag: "ACT II • INSURANCE",
+        location: "London & Geneva", title: "Maritime War-Risk Squeeze",
+        briefing: "Your naval escorts deterred major strikes, yet private underwriters still hesitate to insure neutral grain and medical hulls without binding transparency rules.",
+        keyFactBadge: "INSURANCE SPIKE: +320%", triggeredByLabel: "Triggered by: Multilateral Escort Corridor",
+        choices: [
+          { id: "oc_2a_pact", label: "Broker a UN-backed Safe Hull Registry", subLabel: "Pair verifiable manifests with public-private reinsurance", isOptimalInsight: true, consequenceTag: "DIPLOMACY", consequenceSummary: "Transparency restored — leads to Emergency Maritime Summit.", intelNote: "Shared verification lowers ambiguity for both coastal states and global insurers.", meterDelta: { stability: 12, economy: 6, trust: 12, resilience: 6 }, nextNodeId: "oc_act3_diplomacy" },
+          { id: "oc_2a_national", label: "Backstop domestic flag carriers only", subLabel: "Fast relief for national importers, skips broader allies", isOptimalInsight: false, consequenceTag: "FORTRESS", consequenceSummary: "Allies retaliate with export rules — energy scramble erupts.", intelNote: "National-only subsidies shield home firms briefly while fracturing coalition solidarity.", meterDelta: { stability: -6, economy: 10, trust: -14, resilience: -4 }, nextNodeId: "oc_act3_energy" },
+        ],
+      },
+      oc_act2_congestion: {
+        id: "oc_act2_congestion", actNumber: 2, totalActs: 4, category: "TRADE_ECONOMY", codeTag: "ACT II • PORTS",
+        location: "Rotterdam & Durban", title: "Cold-Chain & Port Bottleneck",
+        briefing: "Longer voyages around Africa pushed dozens of ships into port at the same time. Refrigerated food and medical containers face power plug shortages on the docks.",
+        keyFactBadge: "14-DAY ARRIVAL BUNCHING", triggeredByLabel: "Triggered by: Cape of Good Hope Rerouting",
+        choices: [
+          { id: "oc_2b_triage", label: "Prioritize food, fertilizer & medical berths", subLabel: "Use automated customs triage to clear essentials first", isOptimalInsight: true, consequenceTag: "CORRIDOR", consequenceSummary: "Clinics stabilized — global grain price volatility takes center stage.", intelNote: "Risk-based port triage protects vulnerable supply chains before retail consumer electronics.", meterDelta: { stability: 10, economy: 4, trust: 10, resilience: 8 }, nextNodeId: "oc_act3_food" },
+          { id: "oc_2b_bunker", label: "Open emergency high-sulfur bunker fuel depots", subLabel: "Keep delayed ships moving fast at higher emissions cost", isOptimalInsight: false, consequenceTag: "FOSSIL", consequenceSummary: "Transit speeds recover — carbon backlash forces energy pivot.", intelNote: "Speeding ships burns fuel exponentially faster and intensifies climate compliance disputes.", meterDelta: { stability: 2, economy: 8, trust: -6, resilience: -12 }, nextNodeId: "oc_act3_energy" },
+        ],
+      },
+      oc_act2_rail: {
+        id: "oc_act2_rail", actNumber: 2, totalActs: 4, category: "DIPLOMACY_SECURITY", codeTag: "ACT II • OVERLAND",
+        location: "Middle Corridor", title: "Cross-Border Rail Friction",
+        briefing: "Container trains diverted overland hit mismatched track gauges and 48-hour paper customs backlogs. Regional economies debate who bears upgrade expenses.",
+        keyFactBadge: "48 HR BORDER DELAYS", triggeredByLabel: "Triggered by: Fast-Track Overland Rail",
+        choices: [
+          { id: "oc_2c_digital", label: "Deploy shared digital customs & e-manifests", subLabel: "Cuts wait times dramatically without new concrete", isOptimalInsight: true, consequenceTag: "DIPLOMACY", consequenceSummary: "Paperwork slashed — sets up G20 Corridor Pact negotiations.", intelNote: "Soft infrastructure (digital customs & unified tariffs) often doubles corridor throughput faster than laying track.", meterDelta: { stability: 10, economy: 10, trust: 10, resilience: 10 }, nextNodeId: "oc_act3_diplomacy" },
+          { id: "oc_2c_grain", label: "Convert excess cars to bulk grain express", subLabel: "Rush wheat to import-dependent MENA economies", isOptimalInsight: false, consequenceTag: "CORRIDOR", consequenceSummary: "Wheat arrives early — fertilizer market shock hits next.", intelNote: "Emergency grain reallocation eases hunger risks immediately while squeezing industrial cargo schedules.", meterDelta: { stability: 8, economy: -4, trust: 12, resilience: 4 }, nextNodeId: "oc_act3_food" },
+        ],
+      },
+      oc_act2_refinery: {
+        id: "oc_act2_refinery", actNumber: 2, totalActs: 4, category: "ENERGY_GRID", codeTag: "ACT II • FUEL SHOCK",
+        location: "Global Refining Hubs", title: "Refinery Squeeze & Volatility",
+        briefing: "Because strategic reserves only buy weeks, traders bet on a steeper diesel shortage next quarter. Grids in importing nations face soaring generation costs.",
+        keyFactBadge: "INVENTORY: 18 DAYS LEFT", triggeredByLabel: "Triggered by: Strategic Reserve Release",
+        choices: [
+          { id: "oc_2d_storage", label: "Trigger fast-track solar + LFP battery auctions", subLabel: "Permanently shave peak oil/gas demand from grids", isOptimalInsight: true, consequenceTag: "GREEN_PIVOT", consequenceSummary: "Clean buildout surges — critical mineral squeeze emerges next.", intelNote: "Grid-scale storage cuts peak fuel consumption permanently instead of cycling repeated bailouts.", meterDelta: { stability: 6, economy: 2, trust: 6, resilience: 16 }, nextNodeId: "oc_act3_energy" },
+          { id: "oc_2d_pact", label: "Negotiate temporary producer-consumer output caps", subLabel: "Stabilize crude range through emergency diplomacy", isOptimalInsight: false, consequenceTag: "FORTRESS", consequenceSummary: "Market calm bought — sets up tense G20 Reserve Summit.", intelNote: "Coordinated diplomacy can calm panic pricing, though geopolitical leverage shifts sharply toward producers.", meterDelta: { stability: 4, economy: 6, trust: -4, resilience: -6 }, nextNodeId: "oc_act3_diplomacy" },
+        ],
+      },
+      oc_act3_diplomacy: {
+        id: "oc_act3_diplomacy", actNumber: 3, totalActs: 4, category: "DIPLOMACY_SECURITY", codeTag: "ACT III • SUMMIT",
+        location: "G20 Emergency Table", title: "Competing Maritime Doctrines",
+        briefing: "Rival blocs now agree trade must flow, but disagree sharply: should the world build a neutral permanent transit fund or split into regional security zones?",
+        keyFactBadge: "22 NATIONS NEGOTIATING", triggeredByLabel: "Triggered by: Diplomatic & Customs Pathway",
+        choices: [
+          { id: "oc_3a_neutral", label: "Back a neutral multilateral transit charter", subLabel: "Bind maritime safety to food & medicine immunity", isOptimalInsight: true, consequenceTag: "ACCORD", consequenceSummary: "Final treaty vote unlocked — destiny of global shipping awaits.", intelNote: "Neutral humanitarian corridors keep coalition consensus broad across both developed and emerging states.", meterDelta: { stability: 12, economy: 6, trust: 14, resilience: 8 }, nextNodeId: "oc_act4_summit" },
+          { id: "oc_3a_blocs", label: "Pivot to friend-shoring security alliances", subLabel: "Concentrate protection among aligned trading hubs", isOptimalInsight: false, consequenceTag: "FORTRESS", consequenceSummary: "Allies aligned, rivals split — triggers clean-grid independence race.", intelNote: "Friend-shoring lowers exposure to rivals but raises duplicate infrastructure costs globally.", meterDelta: { stability: -4, economy: 10, trust: -12, resilience: 2 }, nextNodeId: "oc_act4_grid" },
+        ],
+      },
+      oc_act3_energy: {
+        id: "oc_act3_energy", actNumber: 3, totalActs: 4, category: "ENERGY_GRID", codeTag: "ACT III • MINERALS",
+        location: "Global Battery Belt", title: "Critical Mineral Bottleneck",
+        briefing: "Rapid energy pivot pledges collided with concentrated lithium and cobalt refining. Battery lead times stretched while ports remain volatile.",
+        keyFactBadge: "70% COBALT FROM 1 NATION", triggeredByLabel: "Triggered by: Energy & Fleet Fuel Escalation",
+        choices: [
+          { id: "oc_3b_lfp", label: "Standardize on cobalt-free LFP & battery recycling", subLabel: "Lower supply-chain risk & domestic mineral dependence", isOptimalInsight: true, consequenceTag: "GREEN_PIVOT", consequenceSummary: "Breakthrough resilience — unlocks final Clean Shipping Mandate.", intelNote: "LFP chemistry avoids scarce cobalt entirely, trading slightly lower density for durability and lower cost.", meterDelta: { stability: 8, economy: 8, trust: 6, resilience: 16 }, nextNodeId: "oc_act4_grid" },
+          { id: "oc_3b_stockpile", label: "Outbid competitors to stockpile refined ores", subLabel: "Secures domestic factories but spikes prices abroad", isOptimalInsight: false, consequenceTag: "FORTRESS", consequenceSummary: "Domestic output safe — developing nations call emergency summit.", intelNote: "Hoarding strategic minerals deepens price shocks for lower-income nations trying to electrify.", meterDelta: { stability: -6, economy: 12, trust: -14, resilience: -4 }, nextNodeId: "oc_act4_summit" },
+        ],
+      },
+      oc_act3_food: {
+        id: "oc_act3_food", actNumber: 3, totalActs: 4, category: "CLIMATE_WATER", codeTag: "ACT III • FOOD SHOCK",
+        location: "Black Sea & MENA", title: "Fertilizer & Grain Price Wave",
+        briefing: "With transit delays compounding a regional drought, low-income households face 40–60% of income going to basic staples. Social tension is climbing.",
+        keyFactBadge: "STAPLE PRICES +24%", triggeredByLabel: "Triggered by: Cold-Chain & Grain Rerouting",
+        choices: [
+          { id: "oc_3c_reserve", label: "Coordinate regional grain buffers & tariff pauses", subLabel: "Keep export gates open and prevent panic hoarding", isOptimalInsight: true, consequenceTag: "ACCORD", consequenceSummary: "Panic prevented — opens path to Global Transit Treaty.", intelNote: "Unilateral food export bans historically double global price spikes; transparency cools speculation.", meterDelta: { stability: 12, economy: 4, trust: 14, resilience: 10 }, nextNodeId: "oc_act4_summit" },
+          { id: "oc_3c_exportban", label: "Enforce domestic grain export restrictions", subLabel: "Shield home consumers while cutting global supply", isOptimalInsight: false, consequenceTag: "FRACTURE", consequenceSummary: "Prices spike abroad — pushes urgent domestic resilience vote.", intelNote: "Export bans deliver fleeting local relief while triggering retaliatory curbs across food importers.", meterDelta: { stability: -10, economy: 4, trust: -16, resilience: -6 }, nextNodeId: "oc_act4_grid" },
+        ],
+      },
+      oc_act4_summit: {
+        id: "oc_act4_summit", actNumber: 4, totalActs: 4, category: "DIPLOMACY_SECURITY", codeTag: "ACT IV • ENDGAME",
+        location: "Global Maritime Summit", title: "The Final Transit Compact",
+        briefing: "One decisive signature closes Operation Chokepoint. Will you lock in shared global rules, double down on clean self-reliance, or enforce national stockpiles?",
+        keyFactBadge: "FINAL DECISION • RESHAPES ENDING", triggeredByLabel: "Triggered by: Prior Coalition & Trade Choices",
+        choices: [
+          { id: "oc_4a_accord", label: "Ratify open neutral corridors + crisis insurance pool", subLabel: "Permanent peace-time safety valve for global trade", isOptimalInsight: true, consequenceTag: "ACCORD", consequenceSummary: "Global trade routes reopen under transparent shared safeguards.", intelNote: "Institutionalizing pooled crisis insurance prepares the world before the next chokepoint event hits.", meterDelta: { stability: 12, economy: 8, trust: 14, resilience: 8 }, nextNodeId: null },
+          { id: "oc_4a_green", label: "Tie trade tariffs to zero-carbon corridor upgrades", subLabel: "Channel port revenue into electric freight & solar hubs", isOptimalInsight: true, consequenceTag: "GREEN_PIVOT", consequenceSummary: "Shipping decarbonizes rapidly despite higher near-term fees.", intelNote: "Using crisis recovery windows to upgrade infrastructure yields decades of resilience against fuel shocks.", meterDelta: { stability: 6, economy: 4, trust: 8, resilience: 18 }, nextNodeId: null },
+          { id: "oc_4a_fortress", label: "Walk away and fund bilateral security enclaves", subLabel: "Keep maximum sovereignty at the cost of global trust", isOptimalInsight: false, consequenceTag: "FORTRESS", consequenceSummary: "Blocs harden permanently; shipping becomes costlier and slower.", intelNote: "Fragmented spheres keep strategic leverage close at home while elevating long-term global volatility.", meterDelta: { stability: -8, economy: 8, trust: -16, resilience: -6 }, nextNodeId: null },
+        ],
+      },
+      oc_act4_grid: {
+        id: "oc_act4_grid", actNumber: 4, totalActs: 4, category: "ENERGY_GRID", codeTag: "ACT IV • ENDGAME",
+        location: "International Energy Forum", title: "Post-Crisis Industrial Mandate",
+        briefing: "The shipping shock revealed how tightly energy, minerals, and food interconnect. Choose the structural blueprint for the next decade.",
+        keyFactBadge: "FINAL DECISION • RESHAPES ENDING", triggeredByLabel: "Triggered by: Mineral & Resilience Pathway",
+        choices: [
+          { id: "oc_4b_green", label: "Launch global green shipping & grid-battery alliance", subLabel: "Pool open LFP patents, port charging, and clean ammonia", isOptimalInsight: true, consequenceTag: "GREEN_PIVOT", consequenceSummary: "Crisis sparks an era of cleaner, shock-proof trade logistics.", intelNote: "Shared clean-energy infrastructure slashes vulnerability to oil chokepoints simultaneously.", meterDelta: { stability: 10, economy: 6, trust: 10, resilience: 18 }, nextNodeId: null },
+          { id: "oc_4b_fortress", label: "Mandate domestic reshoring & strategic stockpiles", subLabel: "Maximize autonomy regardless of higher consumer costs", isOptimalInsight: false, consequenceTag: "FORTRESS", consequenceSummary: "National vaults are full, yet global trade cooperation fractures.", intelNote: "Full autonomy shields against embargoes but sacrifices economies of scale and diplomatic goodwill.", meterDelta: { stability: 2, economy: 10, trust: -14, resilience: 4 }, nextNodeId: null },
+          { id: "oc_4b_stall", label: "Delay reform until freight prices normalize naturally", subLabel: "Avoids upfront spending while risking repeat shocks", isOptimalInsight: false, consequenceTag: "FRACTURE", consequenceSummary: "Underlying bottlenecks remain exposed to the next disruption.", intelNote: "Deferring infrastructure upgrades during calm intervals guarantees higher crisis losses next time.", meterDelta: { stability: -14, economy: -10, trust: -10, resilience: -12 }, nextNodeId: null },
+        ],
+      },
+    },
+    endings: [
+      { id: "END_OC_ACCORD", title: "The Resilient Accord", archetype: "ARCHITECT OF STABILITY", tone: "TRIUMPH", epilogue: "Your diplomatic guardrails held under pressure. Neutral maritime corridors, transparent grain manifests, and pooled risk insurance reopened global lanes without sparking wider conflict.", worldOutlook: "Freight costs normalize within two quarters, food inflation eases in vulnerable regions, and a permanent crisis desk coordinates future chokepoints.", requiredTagHint: "Prioritize multilateral coalitions, open corridors & high Trust" },
+      { id: "END_OC_GREEN", title: "The Green Pivot", archetype: "SYSTEMS TRANSFORMER", tone: "TRANSFORMATION", epilogue: "Rather than patching yesterday's fossil arteries, you steered the crisis into accelerated transformation. Overland rail, cobalt-free batteries, and clean-energy ports reshaped global resilience.", worldOutlook: "Near-term transition costs stung briefly, yet nations emerge sharply less vulnerable to oil-strait volatility and extreme-weather disruptions.", requiredTagHint: "Invest in rail, clean storage & high Resilience" },
+      { id: "END_OC_FORTRESS", title: "The Fortress Economy", archetype: "STRATEGIC REALIST", tone: "PRAGMATIC", epilogue: "Your vaults are stocked and allied supply lines are shielded—but trust between global blocs hardened. Trade survives inside narrower, pricier corridors backed by national guarantees.", worldOutlook: "Critical sectors stay insulated during shocks, while developing nations absorb steeper borrowing and freight expenses outside major blocs.", requiredTagHint: "Favor domestic stockpiles, friend-shoring & Economy over Trust" },
+      { id: "END_OC_FRACTURE", title: "The Fractured System", archetype: "CRISIS CONTAINMENT", tone: "CRITICAL", epilogue: "Short-term patches bought temporary quiet, leaving chokepoints, refineries, and grain corridors exposed. Compounding bottlenecks ripple into prolonged inflation and strained diplomacy.", worldOutlook: "Global leaders now face higher costs to rebuild the trust and infrastructure that proactive action could have secured earlier.", requiredTagHint: "Triggered when Stability drops or reforms are delayed" },
+    ],
+  },
+  {
+    id: "protocol_zeroday",
+    title: "Protocol Zero-Day",
+    codeName: "CAMPAIGN 02",
+    tagline: "Subsea cables fail as deepfakes trigger panic. Steer grids, satellites, and AI rules to decide the digital ending.",
+    actsCount: 4,
+    primaryCategory: "CYBER_AI",
+    startNodeId: "pz_act1_cable",
+    nodes: {
+      pz_act1_cable: {
+        id: "pz_act1_cable", actNumber: 1, totalActs: 4, category: "CYBER_AI", codeTag: "ACT I • BACKBONE",
+        location: "North Atlantic Seabed", title: "Subsea Cable Triple Fault",
+        briefing: "Three major fiber cables carrying over 95% of intercontinental financial and cloud data suddenly drop offline. Simultaneously, unverified clips spark bank-run rumors.",
+        keyFactBadge: "95%+ DATA TRAVELS SUBSEA", triggeredByLabel: null,
+        choices: [
+          { id: "pz_1_sat", label: "Reroute critical traffic via LEO satellite & mirror nodes", subLabel: "Buys repair time while protecting settlement links", isOptimalInsight: true, consequenceTag: "RESILIENCE", consequenceSummary: "Core payments stay live — satellite bandwidth triage erupts next.", intelNote: "Satellites cannot replace all fiber volume, yet they can safeguard low-bandwidth banking and emergency traffic.", meterDelta: { stability: 10, economy: 6, trust: 8, resilience: 12 }, nextNodeId: "pz_act2_sat" },
+          { id: "pz_1_isolate", label: "Sever affected utility gateways until forensics finish", subLabel: "Stops lateral spread at the cost of regional outages", isOptimalInsight: false, consequenceTag: "FIREWALL", consequenceSummary: "Spread halted — ransomware threat hits power-grid control next.", intelNote: "Air-gapping slows cascading cyber intrusions immediately, yet prolongs local downtime and confusion.", meterDelta: { stability: -4, economy: -6, trust: 2, resilience: 10 }, nextNodeId: "pz_act2_grid" },
+          { id: "pz_1_truth", label: "Deploy C2PA provenance alerts with major newsrooms", subLabel: "Counter viral deepfake bank-run rumors transparently", isOptimalInsight: true, consequenceTag: "TRANSPARENCY", consequenceSummary: "Rumors blunted — coordinated deepfake storm hits markets next.", intelNote: "Cryptographic media provenance gives journalists and platforms a fast, auditable signal amid rumor spikes.", meterDelta: { stability: 8, economy: 4, trust: 14, resilience: 6 }, nextNodeId: "pz_act2_deepfake" },
+        ],
+      },
+      pz_act2_sat: {
+        id: "pz_act2_sat", actNumber: 2, totalActs: 4, category: "DIPLOMACY_SECURITY", codeTag: "ACT II • ORBIT",
+        location: "Low Earth Orbit", title: "Satellite Surge & Congestion",
+        briefing: "Emergency rerouting flooded orbital constellations. Operators report rising collision-avoidance maneuvers and demand urgent international bandwidth rules.",
+        keyFactBadge: "28,000 KM/H DEBRIS RISK", triggeredByLabel: "Triggered by: LEO Satellite Rerouting",
+        choices: [
+          { id: "pz_2a_share", label: "Open neutral debris-tracking & priority-link pool", subLabel: "Share orbital telemetry to protect hospitals and grids", isOptimalInsight: true, consequenceTag: "COMPACT", consequenceSummary: "Space ops stabilized — advances to Global Red-Line Accord.", intelNote: "Transparent space situational awareness prevents Kessler-style miscalculations during traffic spikes.", meterDelta: { stability: 10, economy: 6, trust: 12, resilience: 10 }, nextNodeId: "pz_act3_accord" },
+          { id: "pz_2a_domestic", label: "Lock satellite spectrum for domestic agencies only", subLabel: "Secures national links while isolating allied traffic", isOptimalInsight: false, consequenceTag: "FIREWALL", consequenceSummary: "Allies retaliate with data curbs — triggers Sovereign Firewall act.", intelNote: "Hoarding spectrum keeps local agencies online while undermining mutual emergency aid.", meterDelta: { stability: -4, economy: 8, trust: -12, resilience: 2 }, nextNodeId: "pz_act3_firewall" },
+        ],
+      },
+      pz_act2_grid: {
+        id: "pz_act2_grid", actNumber: 2, totalActs: 4, category: "ENERGY_GRID", codeTag: "ACT II • GRID",
+        location: "Regional Power Operators", title: "Grid Control Ransomware Alert",
+        briefing: "While repair ships sail out, an opportunistic crew targets regional substations demanding payment before peak evening demand hits.",
+        keyFactBadge: "OFFLINE BACKUPS CRITICAL", triggeredByLabel: "Triggered by: Utility Gateway Isolation",
+        choices: [
+          { id: "pz_2b_backup", label: "Restore from air-gapped immutable backups + manual ops", subLabel: "Refuse extortion and keep lights on via islanded batteries", isOptimalInsight: true, consequenceTag: "MESH", consequenceSummary: "Extortion defeated — unlocks Decentralized Resilience vote.", intelNote: "Immutable offline backups plus grid-forming battery storage render ransomware far less disruptive.", meterDelta: { stability: 12, economy: 4, trust: 10, resilience: 14 }, nextNodeId: "pz_act3_mesh" },
+          { id: "pz_2b_pay", label: "Authorize quiet ransom settlement to save hours", subLabel: "Risk funding future attacks to avoid political backlash", isOptimalInsight: false, consequenceTag: "CASCADE", consequenceSummary: "Copycat groups surge — forces harsh Sovereign Firewall debate.", intelNote: "Paying extortion rarely guarantees clean decryption and strongly incentivizes repeat attacks on hospitals and grids.", meterDelta: { stability: -12, economy: -8, trust: -14, resilience: -10 }, nextNodeId: "pz_act3_firewall" },
+        ],
+      },
+      pz_act2_deepfake: {
+        id: "pz_act2_deepfake", actNumber: 2, totalActs: 4, category: "CYBER_AI", codeTag: "ACT II • INFO WAR",
+        location: "Global Financial Feeds", title: "Coordinated Deepfake Market Panic",
+        briefing: "Synthetic voice clips of central bank officials flood social feeds, driving algorithmic trading sell-offs across three continents.",
+        keyFactBadge: "C2PA VERIFICATION TESTED", triggeredByLabel: "Triggered by: Newsroom Provenance Alerts",
+        choices: [
+          { id: "pz_2c_verify", label: "Activate verified central-bank cryptographic feeds", subLabel: "Let markets auto-reject unsigned audio alerts", isOptimalInsight: true, consequenceTag: "COMPACT", consequenceSummary: "Panic halted — propels Global AI & Cyber Red-Line Accord.", intelNote: "Signed machine-readable channels stop algorithmic panic loops before rumor snowballs.", meterDelta: { stability: 10, economy: 10, trust: 12, resilience: 8 }, nextNodeId: "pz_act3_accord" },
+          { id: "pz_2c_mesh", label: "Open public audit logs & decentralized civic news mirrors", subLabel: "Empower citizens directly to check raw primary sources", isOptimalInsight: true, consequenceTag: "MESH", consequenceSummary: "Civic trust climbs — shifts focus to Open Resilience infrastructure.", intelNote: "Transparent primary-source verification inoculates audiences faster than delayed takedowns.", meterDelta: { stability: 8, economy: 4, trust: 16, resilience: 12 }, nextNodeId: "pz_act3_mesh" },
+        ],
+      },
+      pz_act3_accord: {
+        id: "pz_act3_accord", actNumber: 3, totalActs: 4, category: "CYBER_AI", codeTag: "ACT III • RED LINES",
+        location: "Geneva Cyber Forum", title: "AI & Critical Infrastructure Treaty",
+        briefing: "Repair vessels have restored two cables. World powers debate an enduring pact banning attacks on subsea cables, hospitals, and power-grid AI controllers.",
+        keyFactBadge: "GLOBAL STANDARDS VOTE", triggeredByLabel: "Triggered by: Coordinated Transparency & Orbit Sharing",
+        choices: [
+          { id: "pz_3a_sign", label: "Pair risk-tiered AI rules with mutual attribution labs", subLabel: "Independent audits protect both safety and innovation", isOptimalInsight: true, consequenceTag: "COMPACT", consequenceSummary: "Major powers engage — advances to Final Global Compact.", intelNote: "Tiered oversight targets extreme infrastructure risks without halting low-risk research.", meterDelta: { stability: 12, economy: 8, trust: 14, resilience: 10 }, nextNodeId: "pz_act4_compact" },
+          { id: "pz_3a_postquantum", label: "Prioritize mandatory post-quantum encryption upgrades", subLabel: "Defend against 'Harvest Now, Decrypt Later' threats", isOptimalInsight: true, consequenceTag: "MESH", consequenceSummary: "Banking & grid links hardened — Zero-Trust Cutover ahead.", intelNote: "Migrating early to PQC algorithms shields decades of sensitive records from future quantum threats.", meterDelta: { stability: 10, economy: 4, trust: 8, resilience: 14 }, nextNodeId: "pz_act4_defense" },
+        ],
+      },
+      pz_act3_firewall: {
+        id: "pz_act3_firewall", actNumber: 3, totalActs: 4, category: "CYBER_AI", codeTag: "ACT III • SPLINTERNET",
+        location: "National Cyber Commands", title: "Data Localization Push",
+        briefing: "Mistrust over the outage pushed legislatures to demand all financial data and AI models stay strictly inside national borders.",
+        keyFactBadge: "FRAGMENTATION WARNING", triggeredByLabel: "Triggered by: Isolation & Spectrum Restrictions",
+        choices: [
+          { id: "pz_3b_bridge", label: "Create audited 'trust corridors' between allied clouds", subLabel: "Balance sovereignty with cross-border incident response", isOptimalInsight: true, consequenceTag: "COMPACT", consequenceSummary: "Splintering softened — leads to Final Global Compact.", intelNote: "Federated sharing allows real-time threat intelligence without surrendering domestic oversight.", meterDelta: { stability: 8, economy: 6, trust: 10, resilience: 8 }, nextNodeId: "pz_act4_compact" },
+          { id: "pz_3b_lockdown", label: "Enforce strict domestic-only sovereign firewalls", subLabel: "Harden perimeter while slowing global research & repair", isOptimalInsight: false, consequenceTag: "FIREWALL", consequenceSummary: "Borders lock tight — triggers hard Zero-Trust Cutover.", intelNote: "Strict data silos can raise defensive friction for international cybercrime investigations.", meterDelta: { stability: 2, economy: 6, trust: -14, resilience: 6 }, nextNodeId: "pz_act4_defense" },
+        ],
+      },
+      pz_act3_mesh: {
+        id: "pz_act3_mesh", actNumber: 3, totalActs: 4, category: "ENERGY_GRID", codeTag: "ACT III • RESILIENCE",
+        location: "Global Municipal Grid", title: "Open Resilience Architecture",
+        briefing: "Cities that kept microgrids, offline backups, and verified radio notices active recovered in hours. Now nations vote on whether to fund open resilience everywhere.",
+        keyFactBadge: "3-2-1 RECOVERY STANDARD", triggeredByLabel: "Triggered by: Offline Backups & Civic Mirrors",
+        choices: [
+          { id: "pz_3c_fund", label: "Co-fund decentralized microgrids & redundant cables", subLabel: "No single point of failure for power or internet", isOptimalInsight: true, consequenceTag: "MESH", consequenceSummary: "Cities gain autonomy — final cutover locks in Open Resilience.", intelNote: "Diverse redundant paths dramatically lower the payoff for any attacker targeting central hubs.", meterDelta: { stability: 12, economy: 6, trust: 12, resilience: 18 }, nextNodeId: "pz_act4_defense" },
+          { id: "pz_3c_treaty", label: "Fold municipal standards into a binding UN Cyber Treaty", subLabel: "Export resilience blueprints worldwide", isOptimalInsight: true, consequenceTag: "COMPACT", consequenceSummary: "Standards scaled globally — advances to Final Global Compact.", intelNote: "Sharing playbooks lowers adoption costs for lower-income grids facing similar threats.", meterDelta: { stability: 10, economy: 8, trust: 16, resilience: 10 }, nextNodeId: "pz_act4_compact" },
+        ],
+      },
+      pz_act4_compact: {
+        id: "pz_act4_compact", actNumber: 4, totalActs: 4, category: "CYBER_AI", codeTag: "ACT IV • ENDGAME",
+        location: "Geneva Assembly", title: "The Global Safety Compact",
+        briefing: "Protocol Zero-Day reaches its climax. Your final ratification decides whether the digital age turns toward cooperative safety, fortified silos, or lingering fragility.",
+        keyFactBadge: "FINAL DECISION • RESHAPES ENDING", triggeredByLabel: "Triggered by: Diplomatic & Standards Pathway",
+        choices: [
+          { id: "pz_4a_ratify", label: "Ratify the enforceable Cyber & AI Safety Compact", subLabel: "Hotlines, cable protection & provenance standards locked in", isOptimalInsight: true, consequenceTag: "COMPACT", consequenceSummary: "Landmark digital treaty protects vital infrastructure worldwide.", intelNote: "Clear international guardrails make miscalculation far less likely during future outages.", meterDelta: { stability: 14, economy: 8, trust: 16, resilience: 10 }, nextNodeId: null },
+          { id: "pz_4a_open", label: "Back open-source defense stacks & public repair fleets", subLabel: "Put transparency and rapid recovery ahead of secrecy", isOptimalInsight: true, consequenceTag: "MESH", consequenceSummary: "Open resilient backbone cuts outage times by half globally.", intelNote: "Shared defensive tooling helps smaller nations defend hospitals and banks at minimal cost.", meterDelta: { stability: 10, economy: 6, trust: 12, resilience: 18 }, nextNodeId: null },
+          { id: "pz_4a_pause", label: "Defer binding clauses until national reviews end", subLabel: "Leaves grey-zone vulnerabilities open to repeat strikes", isOptimalInsight: false, consequenceTag: "CASCADE", consequenceSummary: "Unresolved rules leave networks brittle against the next wave.", intelNote: "Ambiguity during fast-moving cyber crises encourages aggressive testing of weak links.", meterDelta: { stability: -14, economy: -10, trust: -12, resilience: -12 }, nextNodeId: null },
+        ],
+      },
+      pz_act4_defense: {
+        id: "pz_act4_defense", actNumber: 4, totalActs: 4, category: "CYBER_AI", codeTag: "ACT IV • ENDGAME",
+        location: "Global Operations Grid", title: "Zero-Trust Infrastructure Cutover",
+        briefing: "The technical overhaul is ready. Decide how nations link their hardened domestic networks back into the global digital economy.",
+        keyFactBadge: "FINAL DECISION • RESHAPES ENDING", triggeredByLabel: "Triggered by: Technical Hardening Pathway",
+        choices: [
+          { id: "pz_4b_mesh", label: "Reconnect as a redundant, open-verified mesh", subLabel: "Microgrids, post-quantum links & offline backups unified", isOptimalInsight: true, consequenceTag: "MESH", consequenceSummary: "Decentralized resilience sets the new global engineering benchmark.", intelNote: "Redundancy turns catastrophic single-cable faults into barely noticeable routing hops.", meterDelta: { stability: 12, economy: 6, trust: 12, resilience: 18 }, nextNodeId: null },
+          { id: "pz_4b_fortress", label: "Maintain hardened national firewalls & strict gating", subLabel: "Tight security at the expense of open global connectivity", isOptimalInsight: false, consequenceTag: "FIREWALL", consequenceSummary: "Domestic systems stay safe inside a slower, splintered web.", intelNote: "Fortress architectures shield domestic assets while raising friction for global science and commerce.", meterDelta: { stability: 4, economy: 8, trust: -14, resilience: 8 }, nextNodeId: null },
+        ],
+      },
+    },
+    endings: [
+      { id: "END_PZ_COMPACT", title: "The Geneva Cyber Compact", archetype: "GLOBAL GUARDIAN", tone: "TRIUMPH", epilogue: "Subsea cable protection, cryptographic provenance feeds, and direct crisis hotlines turned an escalating outage into a historic governance milestone.", worldOutlook: "Critical infrastructure enjoys enforceable red lines, and financial markets shrug off synthetic rumors using signed primary-source alerts.", requiredTagHint: "Favor transparent verification, hotlines & high Trust" },
+      { id: "END_PZ_RESILIENCE", title: "Open Mesh Resilience", archetype: "SYSTEMS ARCHITECT", tone: "TRANSFORMATION", epilogue: "Instead of trusting one fragile corridor, you rebuilt the backbone around redundant cables, post-quantum encryption, microgrids, and offline immutable backups.", worldOutlook: "Future disruptions become brief routing hiccups rather than continental emergencies.", requiredTagHint: "Prioritize offline backups, PQC & high Resilience" },
+      { id: "END_PZ_FORTRESS", title: "Sovereign Firewalls", archetype: "PERIMETER COMMANDER", tone: "PRAGMATIC", epilogue: "Critical domestic systems are heavily armored behind strict gateways—yet the global internet splinters into slower regional blocs trading cautiously.", worldOutlook: "Short-term security improves locally, though international science, threat sharing, and cloud innovation slow markedly.", requiredTagHint: "Favor isolation, domestic spectrum & strict firewalls" },
+      { id: "END_PZ_CASCADE", title: "Blackout Cascade", archetype: "EMERGENCY RESPONSE", tone: "CRITICAL", epilogue: "Ransom payouts, unresolved bottlenecks, and stalled standards left core networks brittle. Opportunistic threats keep utilities and markets perpetually on edge.", worldOutlook: "Governments launch costly emergency rebuilds that early resilience planning could have avoided.", requiredTagHint: "Triggered when Stability drops or critical reforms stall" },
+    ],
+  },
+];
+
+// =====================================================================
+// PERSISTENCE (localStorage)
+// =====================================================================
+
+function defaultProgress() {
+  return {
+    bestScore: 0,
+    bestStreak: 0,
+    totalGames: 0,
+    totalAnswered: 0,
+    totalCorrect: 0,
+    timerEnabled: true,
+    darkTheme: true,
+    categoryStats: {},
+    unlockedEndings: [],
+    campaignsCompleted: 0,
+    history: [],
+  };
+}
+
+function loadProgress() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultProgress();
+    const parsed = JSON.parse(raw);
+    return { ...defaultProgress(), ...parsed };
+  } catch {
+    return defaultProgress();
+  }
+}
+
+function saveProgress() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.progress));
+  } catch {
+    // Ignore storage quota errors in restricted browsers
+  }
+}
+
+// =====================================================================
+// STATE
+// =====================================================================
+
+const state = {
+  tab: "HOME",           // HOME | CAMPAIGNS | THEATERS | STATS
+  screen: "MAIN",        // MAIN | QUIZ | RESULT | CAMPAIGN_PLAY | CAMPAIGN_ENDING
+  difficultyFilter: null,
+  progress: loadProgress(),
+  quiz: null,
+  quizResult: null,
+  campaignSession: null,
+  campaignResult: null,
+  showResetModal: false,
+  timerHandle: null,
+};
+
+function applyTheme() {
+  document.documentElement.setAttribute("data-theme", state.progress.darkTheme ? "dark" : "light");
+}
+
+function shuffle(arr) {
+  const copy = arr.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function clamp(n, min, max) { return Math.max(min, Math.min(max, n)); }
+
+function meterAvg(m) { return Math.floor((m.stability + m.economy + m.trust + m.resilience) / 4); }
+
+function resolveEnding(campaign, meters, tags) {
+  const lastTag = tags[tags.length - 1] || null;
+  const count = (t) => tags.filter((x) => x === t).length;
+  const byId = (id) => campaign.endings.find((e) => e.id === id);
+
+  if (campaign.id === "operation_chokepoint") {
+    if (meters.stability < 40 || meterAvg(meters) < 46) return byId("END_OC_FRACTURE");
+    if (lastTag === "GREEN_PIVOT" || (meters.resilience >= 78 && count("GREEN_PIVOT") >= 1)) return byId("END_OC_GREEN");
+    if (lastTag === "FORTRESS" || (meters.trust < 50 && meters.economy >= 62)) return byId("END_OC_FORTRESS");
+    return byId("END_OC_ACCORD");
+  }
+  if (meters.stability < 40 || meterAvg(meters) < 46 || lastTag === "CASCADE") return byId("END_PZ_CASCADE");
+  if (lastTag === "MESH" || (meters.resilience >= 80 && count("MESH") >= 1)) return byId("END_PZ_RESILIENCE");
+  if (lastTag === "FIREWALL" || (meters.trust < 50 && count("FIREWALL") >= 1)) return byId("END_PZ_FORTRESS");
+  return byId("END_PZ_COMPACT");
+}
+
+function stopTimer() {
+  if (state.timerHandle !== null) {
+    clearInterval(state.timerHandle);
+    state.timerHandle = null;
+  }
+}
+
+function startTimer() {
+  stopTimer();
+  if (!state.progress.timerEnabled || state.screen !== "QUIZ" || !state.quiz || state.quiz.isAnswered) return;
+  state.timerHandle = setInterval(() => {
+    if (state.screen !== "QUIZ" || !state.quiz || state.quiz.isAnswered) {
+      stopTimer();
+      return;
+    }
+    state.quiz.secondsRemaining -= 1;
+    if (state.quiz.secondsRemaining <= 0) {
+      handleTimeout();
+      return;
+    }
+    const badge = document.getElementById("timer-badge");
+    if (badge) {
+      badge.textContent = `${state.quiz.secondsRemaining}s`;
+      badge.classList.toggle("urgent", state.quiz.secondsRemaining <= 6);
+    }
+  }, 1000);
+}
+
+// =====================================================================
+// ACTIONS
+// =====================================================================
+
+function setTab(tab) {
+  stopTimer();
+  state.tab = tab;
+  state.screen = "MAIN";
+  render();
+}
+
+function toggleTheme() {
+  state.progress.darkTheme = !state.progress.darkTheme;
+  applyTheme();
+  saveProgress();
+  render();
+}
+
+function toggleTimer() {
+  state.progress.timerEnabled = !state.progress.timerEnabled;
+  saveProgress();
+  render();
+}
+
+function prepareQuestion(q) {
+  const indexed = shuffle(q.options.map((text, idx) => ({ text, idx })));
+  return {
+    ...q,
+    options: indexed.map((o) => o.text),
+    correctIndex: indexed.findIndex((o) => o.idx === q.correctIndex),
+  };
+}
+
+function startQuiz(mode, categoryId = null) {
+  stopTimer();
+  let pool = categoryId ? QUESTIONS.filter((q) => q.category === categoryId) : QUESTIONS.slice();
+  if (mode === "THEATER_FOCUS" && state.difficultyFilter) {
+    const filtered = pool.filter((q) => q.difficulty === state.difficultyFilter);
+    if (filtered.length > 0) pool = filtered;
+  }
+
+  let ordered;
+  if (mode === "QUICK_BRIEFING") {
+    ordered = shuffle(pool).slice(0, 8);
+  } else if (mode === "THEATER_FOCUS") {
+    ordered = shuffle(pool);
+  } else {
+    const s = shuffle(pool.filter((q) => q.difficulty === "STABILIZED"));
+    const e = shuffle(pool.filter((q) => q.difficulty === "ELEVATED"));
+    const c = shuffle(pool.filter((q) => q.difficulty === "CRITICAL"));
+    ordered = [...s, ...e, ...c];
+  }
+  const queue = ordered.map(prepareQuestion);
+  const firstTimer = DIFFICULTIES[queue[0].difficulty].timerSeconds;
+
+  state.quiz = {
+    mode,
+    categoryId,
+    queue,
+    currentIndex: 0,
+    score: 0,
+    streak: 0,
+    bestStreak: 0,
+    correctCount: 0,
+    answeredCount: 0,
+    stability: 72,
+    livesRemaining: 3,
+    selectedOptionIndex: null,
+    timedOut: false,
+    isAnswered: false,
+    secondsRemaining: firstTimer,
+    totalSeconds: firstTimer,
+    eliminatedIndices: new Set(),
+    hintVisible: false,
+    usedLifelines: new Set(),
+    sessionCategoryStats: {},
+  };
+  state.quizResult = null;
+  state.screen = "QUIZ";
+  render();
+  startTimer();
+}
+
+function selectAnswer(optIndex) {
+  const qz = state.quiz;
+  if (!qz || qz.isAnswered || qz.eliminatedIndices.has(optIndex)) return;
+  stopTimer();
+
+  const q = qz.queue[qz.currentIndex];
+  const isCorrect = optIndex === q.correctIndex;
+  const speedBonus = state.progress.timerEnabled
+    ? Math.floor((qz.secondsRemaining / Math.max(1, qz.totalSeconds)) * 50)
+    : 20;
+  qz.streak = isCorrect ? qz.streak + 1 : 0;
+  qz.bestStreak = Math.max(qz.bestStreak, qz.streak);
+  const streakBonus = isCorrect ? Math.min(qz.streak - 1, 5) * 20 : 0;
+  const earned = isCorrect ? DIFFICULTIES[q.difficulty].points + speedBonus + streakBonus : 0;
+
+  qz.score += earned;
+  qz.lastEarned = earned;
+  qz.correctCount += isCorrect ? 1 : 0;
+  qz.answeredCount += 1;
+  qz.stability = clamp(qz.stability + (isCorrect ? 8 : -16), 0, 100);
+  if (qz.mode === "ESCALATION" && !isCorrect) qz.livesRemaining = Math.max(0, qz.livesRemaining - 1);
+  qz.selectedOptionIndex = optIndex;
+  qz.isAnswered = true;
+
+  const prev = qz.sessionCategoryStats[q.category] || { answered: 0, correct: 0 };
+  qz.sessionCategoryStats[q.category] = { answered: prev.answered + 1, correct: prev.correct + (isCorrect ? 1 : 0) };
+  render();
+}
+
+function handleTimeout() {
+  const qz = state.quiz;
+  if (!qz || qz.isAnswered) return;
+  stopTimer();
+  const q = qz.queue[qz.currentIndex];
+  qz.timedOut = true;
+  qz.isAnswered = true;
+  qz.secondsRemaining = 0;
+  qz.streak = 0;
+  qz.lastEarned = 0;
+  qz.answeredCount += 1;
+  qz.stability = clamp(qz.stability - 16, 0, 100);
+  if (qz.mode === "ESCALATION") qz.livesRemaining = Math.max(0, qz.livesRemaining - 1);
+  const prev = qz.sessionCategoryStats[q.category] || { answered: 0, correct: 0 };
+  qz.sessionCategoryStats[q.category] = { answered: prev.answered + 1, correct: prev.correct };
+  render();
+}
+
+function useLifeline(type) {
+  const qz = state.quiz;
+  if (!qz || qz.isAnswered || qz.usedLifelines.has(type)) return;
+  const q = qz.queue[qz.currentIndex];
+  if (type === "TRIM_TWO") {
+    const wrongs = shuffle([0, 1, 2, 3].filter((i) => i !== q.correctIndex && !qz.eliminatedIndices.has(i))).slice(0, 2);
+    wrongs.forEach((i) => qz.eliminatedIndices.add(i));
+  } else if (type === "ANALYST_HINT") {
+    qz.hintVisible = true;
+  }
+  qz.usedLifelines.add(type);
+  render();
+}
+
+function nextQuestion() {
+  const qz = state.quiz;
+  if (!qz || !qz.isAnswered) return;
+  const shouldFinish = qz.mode === "ESCALATION"
+    ? (qz.livesRemaining <= 0 || qz.stability <= 0)
+    : qz.currentIndex >= qz.queue.length - 1;
+
+  if (shouldFinish) {
+    finishQuiz();
+    return;
+  }
+
+  qz.currentIndex += 1;
+  if (qz.mode === "ESCALATION" && qz.currentIndex >= qz.queue.length) {
+    qz.queue = qz.queue.concat(shuffle(QUESTIONS).map(prepareQuestion));
+  }
+  const dur = DIFFICULTIES[qz.queue[qz.currentIndex].difficulty].timerSeconds;
+  qz.selectedOptionIndex = null;
+  qz.timedOut = false;
+  qz.isAnswered = false;
+  qz.secondsRemaining = dur;
+  qz.totalSeconds = dur;
+  qz.eliminatedIndices = new Set();
+  qz.hintVisible = false;
+  render();
+  startTimer();
+}
+
+function finishQuiz() {
+  stopTimer();
+  const qz = state.quiz;
+  const acc = qz.answeredCount === 0 ? 0 : Math.floor((qz.correctCount * 100) / qz.answeredCount);
+  let rankTitle, rankSummary;
+  if (acc >= 90 && qz.stability >= 75) {
+    rankTitle = "Global Crisis Director";
+    rankSummary = "Exceptional command across shifting global signals and high-stakes trade-offs.";
+  } else if (acc >= 70) {
+    rankTitle = "Lead Situation Analyst";
+    rankSummary = "Sharp judgment under pressure with solid cross-domain pattern recognition.";
+  } else if (acc >= 50) {
+    rankTitle = "Regional Desk Officer";
+    rankSummary = "Steady baseline response—review the key metrics to catch faster escalation cues.";
+  } else {
+    rankTitle = "Field Observer";
+    rankSummary = "Early briefings are tough. Replay theaters or try Untimed mode to build mastery.";
+  }
+
+  const isNewBest = qz.score > state.progress.bestScore && qz.score > 0;
+  const p = state.progress;
+  p.bestScore = Math.max(p.bestScore, qz.score);
+  p.bestStreak = Math.max(p.bestStreak, qz.bestStreak);
+  p.totalGames += 1;
+  p.totalAnswered += qz.answeredCount;
+  p.totalCorrect += qz.correctCount;
+  Object.entries(qz.sessionCategoryStats).forEach(([catId, cs]) => {
+    const prev = p.categoryStats[catId] || { answered: 0, correct: 0 };
+    p.categoryStats[catId] = { answered: prev.answered + cs.answered, correct: prev.correct + cs.correct };
+  });
+
+  const modeTitle = qz.categoryId
+    ? CATEGORIES[qz.categoryId].displayName
+    : (qz.mode === "QUICK_BRIEFING" ? "Global Briefing" : "Crisis Escalation");
+
+  p.history.unshift({
+    kind: "QUIZ",
+    title: modeTitle,
+    outcome: rankTitle,
+    score: qz.score,
+    detail: `${qz.correctCount}/${qz.answeredCount} correct • ${qz.stability}% stability`,
+    timestamp: Date.now(),
+  });
+  p.history = p.history.slice(0, 25);
+  saveProgress();
+
+  state.quizResult = {
+    modeTitle,
+    mode: qz.mode,
+    categoryId: qz.categoryId,
+    score: qz.score,
+    correctCount: qz.correctCount,
+    totalAnswered: qz.answeredCount,
+    accuracy: acc,
+    bestStreak: qz.bestStreak,
+    finalStability: qz.stability,
+    isNewBest,
+    rankTitle,
+    rankSummary,
+  };
+  state.screen = "RESULT";
+  render();
+}
+
+function startCampaign(campaignId) {
+  stopTimer();
+  const campaign = CAMPAIGNS.find((c) => c.id === campaignId);
+  if (!campaign) return;
+  state.campaignSession = {
+    campaign,
+    currentNode: campaign.nodes[campaign.startNodeId],
+    meters: { stability: 60, economy: 58, trust: 58, resilience: 56 },
+    selectedChoice: null,
+    pendingDelta: null,
+    decisions: [],
+    tags: [],
+    optimalInsights: 0,
+    score: 0,
+  };
+  state.campaignResult = null;
+  state.screen = "CAMPAIGN_PLAY";
+  render();
+}
+
+function selectCampaignChoice(choiceId) {
+  const cs = state.campaignSession;
+  if (!cs || cs.selectedChoice) return;
+  const choice = cs.currentNode.choices.find((c) => c.id === choiceId);
+  if (!choice) return;
+
+  const prevAvg = meterAvg(cs.meters);
+  cs.meters = {
+    stability: clamp(cs.meters.stability + choice.meterDelta.stability, 0, 100),
+    economy: clamp(cs.meters.economy + choice.meterDelta.economy, 0, 100),
+    trust: clamp(cs.meters.trust + choice.meterDelta.trust, 0, 100),
+    resilience: clamp(cs.meters.resilience + choice.meterDelta.resilience, 0, 100),
+  };
+  const scoreDelta = (choice.isOptimalInsight ? 220 : 110) + Math.max(0, meterAvg(cs.meters) - prevAvg) * 12;
+  cs.score += scoreDelta;
+  cs.selectedChoice = choice;
+  cs.pendingDelta = choice.meterDelta;
+  cs.tags.push(choice.consequenceTag);
+  if (choice.isOptimalInsight) cs.optimalInsights += 1;
+  cs.decisions.push({
+    actNumber: cs.currentNode.actNumber,
+    nodeTitle: cs.currentNode.title,
+    choiceLabel: choice.label,
+    consequenceSummary: choice.consequenceSummary,
+    consequenceTag: choice.consequenceTag,
+    wasOptimalInsight: choice.isOptimalInsight,
+    meterDelta: choice.meterDelta,
+  });
+  render();
+}
+
+function advanceCampaignNode() {
+  const cs = state.campaignSession;
+  if (!cs || !cs.selectedChoice) return;
+  const nextId = cs.selectedChoice.nextNodeId;
+
+  if (!nextId) {
+    const ending = resolveEnding(cs.campaign, cs.meters, cs.tags);
+    const bonusMap = { TRIUMPH: 300, TRANSFORMATION: 280, PRAGMATIC: 180, CRITICAL: 80 };
+    const finalScore = cs.score + (bonusMap[ending.tone] || 100) + meterAvg(cs.meters) * 5;
+    const p = state.progress;
+    const isNewEnding = !p.unlockedEndings.includes(ending.id);
+    if (isNewEnding) p.unlockedEndings.push(ending.id);
+    p.campaignsCompleted += 1;
+    p.bestScore = Math.max(p.bestScore, finalScore);
+    p.history.unshift({
+      kind: "CAMPAIGN",
+      title: cs.campaign.title,
+      outcome: ending.title,
+      score: finalScore,
+      detail: cs.tags.join(" → "),
+      timestamp: Date.now(),
+    });
+    p.history = p.history.slice(0, 25);
+    saveProgress();
+
+    const campaignEndingIds = new Set(cs.campaign.endings.map((e) => e.id));
+    const unlockedCount = p.unlockedEndings.filter((id) => campaignEndingIds.has(id)).length;
+
+    state.campaignResult = {
+      campaign: cs.campaign,
+      ending,
+      finalMeters: cs.meters,
+      decisions: cs.decisions,
+      optimalInsights: cs.optimalInsights,
+      score: finalScore,
+      isNewEnding,
+      unlockedCount,
+    };
+    state.screen = "CAMPAIGN_ENDING";
+    render();
+    return;
+  }
+
+  cs.currentNode = cs.campaign.nodes[nextId];
+  cs.selectedChoice = null;
+  cs.pendingDelta = null;
+  render();
+}
+
+function resetAllProgress() {
+  const keepTheme = state.progress.darkTheme;
+  state.progress = defaultProgress();
+  state.progress.darkTheme = keepTheme;
+  saveProgress();
+  state.showResetModal = false;
+  render();
+}
+
+// =====================================================================
+// SAFE DOM HELPERS
+// =====================================================================
+
+function el(tag, attrs = {}, children = []) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === "class") node.className = v;
+    else if (k === "text") node.textContent = v;
+    else if (k.startsWith("on") && typeof v === "function") node.addEventListener(k.slice(2), v);
+    else if (k === "disabled") node.disabled = Boolean(v);
+    else if (k === "style") node.setAttribute("style", v);
+    else node.setAttribute(k, v);
+  }
+  const list = Array.isArray(children) ? children : [children];
+  for (const c of list) {
+    if (c === null || c === undefined || c === false) continue;
+    node.appendChild(typeof c === "string" || typeof c === "number" ? document.createTextNode(String(c)) : c);
+  }
+  return node;
+}
+
+function svgIcon(pathD, size = 18) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("width", String(size));
+  svg.setAttribute("height", String(size));
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "2");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+  pathD.split("|").forEach((d) => {
+    const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    p.setAttribute("d", d);
+    svg.appendChild(p);
+  });
+  return svg;
+}
+
+function radarSvg() {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", "hero-radar");
+  svg.setAttribute("viewBox", "0 0 340 220");
+  svg.setAttribute("aria-hidden", "true");
+  const circles = [[170, 110, 95], [170, 110, 65], [170, 110, 35]];
+  circles.forEach(([cx, cy, r]) => {
+    const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    c.setAttribute("cx", cx); c.setAttribute("cy", cy); c.setAttribute("r", r);
+    c.setAttribute("fill", "none"); c.setAttribute("stroke", "currentColor"); c.setAttribute("stroke-opacity", "0.35");
+    svg.appendChild(c);
+  });
+  const lines = [[170, 15, 170, 205], [75, 110, 265, 110]];
+  lines.forEach(([x1, y1, x2, y2]) => {
+    const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    l.setAttribute("x1", x1); l.setAttribute("y1", y1); l.setAttribute("x2", x2); l.setAttribute("y2", y2);
+    l.setAttribute("stroke", "currentColor"); l.setAttribute("stroke-opacity", "0.25");
+    svg.appendChild(l);
+  });
+  [[135, 78, "#EF4444"], [210, 126, "#F59E0B"], [185, 68, "#14B8A6"], [120, 138, "#38BDF8"]].forEach(([cx, cy, col]) => {
+    const d = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    d.setAttribute("cx", cx); d.setAttribute("cy", cy); d.setAttribute("r", "5"); d.setAttribute("fill", col);
+    svg.appendChild(d);
+  });
+  return svg;
+}
+
+function renderMetersStrip(meters, delta = null) {
+  const specs = [
+    { key: "stability", label: "Stability", color: "var(--teal)" },
+    { key: "economy", label: "Economy", color: "var(--amber)" },
+    { key: "trust", label: "Trust", color: "var(--sky)" },
+    { key: "resilience", label: "Resilience", color: "var(--violet)" },
+  ];
+  return el("div", { class: "grid-4 mt-2" }, specs.map((s) => {
+    const v = meters[s.key];
+    const d = delta ? delta[s.key] : 0;
+    return el("div", { class: "meter-card" }, [
+      el("div", { class: "meter-top" }, [
+        el("span", { class: "mono-label", text: s.label }),
+        el("span", { class: "meter-val", text: `${v}%` }),
+      ]),
+      el("div", { class: "bar-track" }, [
+        el("div", { class: "bar-fill", style: `width:${v}%;background:${s.color}` }),
+      ]),
+      delta && d !== 0
+        ? el("div", { class: `mt-1 ${d > 0 ? "delta-pos" : "delta-neg"}`, text: `${d > 0 ? "+" : ""}${d} shift` })
+        : null,
+    ]);
+  }));
+}
+
+// =====================================================================
+// NAVIGATION
+// =====================================================================
+
+const NAV_ITEMS = [
+  { id: "HOME", label: "Command Deck", short: "Home", icon: "M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1z" },
+  { id: "CAMPAIGNS", label: "Campaigns", short: "Stories", icon: "M6 3v12|M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6z|M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6z|M18 9a9 9 0 0 1-9 9" },
+  { id: "THEATERS", label: "Theaters", short: "Theaters", icon: "M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z|M2 12h20|M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" },
+  { id: "STATS", label: "Stats & History", short: "Stats", icon: "M18 20V10|M12 20V4|M6 20v-6" },
+];
+
+function renderNav() {
+  const side = document.getElementById("sidebar-nav");
+  const bot = document.getElementById("bottom-nav");
+  side.innerHTML = "";
+  bot.innerHTML = "";
+  NAV_ITEMS.forEach((item) => {
+    const active = state.screen === "MAIN" && state.tab === item.id;
+    side.appendChild(el("button", {
+      class: `nav-btn${active ? " active" : ""}`,
+      type: "button",
+      onclick: () => setTab(item.id),
+    }, [svgIcon(item.icon, 18), item.label]));
+
+    bot.appendChild(el("button", {
+      class: `bottom-btn${active ? " active" : ""}`,
+      type: "button",
+      onclick: () => setTab(item.id),
+    }, [svgIcon(item.icon, 18), item.short]));
+  });
+
+  const themeBtn = document.getElementById("sidebar-theme-btn");
+  themeBtn.textContent = state.progress.darkTheme ? "Theme: Situation Dark" : "Theme: Newsprint Light";
+  themeBtn.onclick = toggleTheme;
+}
+
+// =====================================================================
+// SCREENS
+// =====================================================================
+
+function renderHome() {
+  const p = state.progress;
+  const overallAcc = p.totalAnswered === 0 ? 0 : Math.floor((p.totalCorrect * 100) / p.totalAnswered);
+  const frag = el("div");
+
+  frag.appendChild(el("div", { class: "hero-card" }, [
+    radarSvg(),
+    el("div", { class: "hero-content" }, [
+      el("div", { class: "eyebrow" }, [el("span", { class: "pulse-dot" }), "GLOBAL BRIEFING LIVE"]),
+      el("h1", { text: "Navigate modern crises before they cascade." }),
+      el("p", { class: "lead", text: "Test your grasp of climate, energy, cyber, trade, health, and space geopolitics—or steer branching 4-act crisis campaigns where every early choice unlocks a different outcome." }),
+      el("div", { class: "btn-row" }, [
+        el("button", { class: "btn btn-primary", type: "button", onclick: () => startQuiz("QUICK_BRIEFING") }, ["Start Global Briefing (8 Qs)"]),
+        el("button", { class: "btn btn-secondary", type: "button", onclick: () => startQuiz("ESCALATION") }, ["Crisis Escalation Mode"]),
+      ]),
+    ]),
+  ]));
+
+  frag.appendChild(el("div", { class: "grid-4" }, [
+    statTile("Best Score", String(p.bestScore), "var(--amber-bright)"),
+    statTile("Best Streak", String(p.bestStreak), "var(--teal-bright)"),
+    statTile("Accuracy", `${overallAcc}%`, "var(--sky)"),
+    statTile("Endings", `${p.unlockedEndings.length}/8`, "var(--violet)"),
+  ]));
+
+  frag.appendChild(el("div", { class: "section-head" }, [
+    el("h2", { text: "Branching Crisis Campaigns" }),
+    el("button", { class: "mono-label", type: "button", onclick: () => setTab("CAMPAIGNS") }, ["View archive →"]),
+  ]));
+
+  frag.appendChild(el("div", { class: "grid-2" }, CAMPAIGNS.map((c) => {
+    const cat = CATEGORIES[c.primaryCategory];
+    const unlocked = p.unlockedEndings.filter((id) => c.endings.some((e) => e.id === id)).length;
+    return el("button", { class: "interactive-card", type: "button", onclick: () => startCampaign(c.id) }, [
+      el("div", { class: "row-between", style: "width:100%" }, [
+        el("span", { class: `chip ${cat.chipClass}`, text: c.codeName }),
+        el("span", { class: "mono-label", text: `${unlocked}/${c.endings.length} ENDINGS` }),
+      ]),
+      el("h3", { text: c.title }),
+      el("p", { class: "small muted", text: c.tagline }),
+      el("div", { class: "row-between mt-1", style: "width:100%" }, [
+        el("span", { class: "mono-label", text: `${c.actsCount} ACTS • BRANCHING` }),
+        el("span", { style: "color:var(--amber-bright);font-weight:700;font-size:0.85rem", text: "Play →" }),
+      ]),
+    ]);
+  })));
+
+  frag.appendChild(el("div", { class: "section-head" }, [
+    el("h2", { text: "Crisis Theaters" }),
+    el("button", { class: "mono-label", type: "button", onclick: () => setTab("THEATERS") }, ["Browse all →"]),
+  ]));
+
+  frag.appendChild(el("div", { class: "grid-3" }, Object.values(CATEGORIES).map((cat) => {
+    const cs = p.categoryStats[cat.id] || { answered: 0, correct: 0 };
+    const acc = cs.answered === 0 ? 0 : Math.floor((cs.correct * 100) / cs.answered);
+    return el("button", { class: "interactive-card", type: "button", onclick: () => startQuiz("THEATER_FOCUS", cat.id) }, [
+      el("div", { class: "row-between", style: "width:100%" }, [
+        el("span", { class: `chip ${cat.chipClass}`, text: cat.code }),
+        el("span", { class: "mono-label", text: cat.alertLevel }),
+      ]),
+      el("h3", { text: cat.displayName }),
+      el("p", { class: "tiny muted", text: cat.subtitle }),
+      el("div", { class: "bar-track" }, [el("div", { class: "bar-fill", style: `width:${acc}%;background:${cat.accent}` })]),
+      el("span", { class: "mono-label", text: cs.answered ? `${acc}% mastery (${cs.correct}/${cs.answered})` : "6 questions • Ready" }),
+    ]);
+  })));
+
+  return frag;
+}
+
+function statTile(label, value, color) {
+  return el("div", { class: "stat-tile" }, [
+    el("div", { class: "mono-label", text: label }),
+    el("div", { class: "stat-val", style: `color:${color}`, text: value }),
+  ]);
+}
+
+function renderCampaigns() {
+  const p = state.progress;
+  const frag = el("div");
+  frag.appendChild(el("div", { class: "page-header" }, [
+    el("div", {}, [
+      el("div", { class: "eyebrow", text: "INTERACTIVE SCENARIOS" }),
+      el("h1", { text: "Branching Crisis Campaigns" }),
+      el("p", { class: "lead", text: "Every Act I decision triggers unique follow-up crises, shifts four global meters, and determines which of four endings you unlock." }),
+    ]),
+  ]));
+
+  CAMPAIGNS.forEach((c) => {
+    const cat = CATEGORIES[c.primaryCategory];
+    const unlocked = p.unlockedEndings.filter((id) => c.endings.some((e) => e.id === id)).length;
+    frag.appendChild(el("div", { class: "card mt-2" }, [
+      el("div", { class: "row-between" }, [
+        el("div", { class: "row-wrap" }, [
+          el("span", { class: `chip ${cat.chipClass}`, text: c.codeName }),
+          el("span", { class: "chip", text: `${c.actsCount} ACTS` }),
+          el("span", { class: "chip chip-teal", text: `${unlocked}/${c.endings.length} UNLOCKED` }),
+        ]),
+        el("button", { class: "btn btn-primary", type: "button", onclick: () => startCampaign(c.id) }, ["Launch Campaign"]),
+      ]),
+      el("h2", { class: "mt-2", text: c.title }),
+      el("p", { class: "lead", text: c.tagline }),
+      el("div", { class: "mono-label mt-3", text: "Ending Dossier Archive" }),
+      el("div", { class: "grid-2 mt-1" }, c.endings.map((e) => {
+        const isUnlocked = p.unlockedEndings.includes(e.id);
+        return el("div", { class: `ending-card${isUnlocked ? "" : " locked"}` }, [
+          el("div", { class: "row-between" }, [
+            el("strong", { text: isUnlocked ? e.title : "Classified Outcome" }),
+            el("span", { class: `chip ${isUnlocked ? toneChip(e.tone) : ""}`, text: isUnlocked ? e.tone : "LOCKED" }),
+          ]),
+          el("p", { class: "tiny muted mt-1", text: isUnlocked ? e.archetype : `Hint: ${e.requiredTagHint}` }),
+        ]);
+      })),
+    ]));
+  });
+  return frag;
+}
+
+function toneChip(tone) {
+  if (tone === "TRIUMPH") return "chip-teal";
+  if (tone === "TRANSFORMATION") return "chip-violet";
+  if (tone === "PRAGMATIC") return "chip-amber";
+  return "chip-coral";
+}
+
+function renderTheaters() {
+  const p = state.progress;
+  const frag = el("div");
+  frag.appendChild(el("div", { class: "page-header" }, [
+    el("div", {}, [
+      el("div", { class: "eyebrow", text: "DOMAIN DOSSIERS" }),
+      el("h1", { text: "Crisis Theaters" }),
+      el("p", { class: "lead", text: "Focus your briefing on a single global risk domain, optionally filtered by alert tier." }),
+    ]),
+  ]));
+
+  const filters = [
+    { id: null, label: "All Tiers" },
+    { id: "STABILIZED", label: "Analyst" },
+    { id: "ELEVATED", label: "Director" },
+    { id: "CRITICAL", label: "Red Alert" },
+  ];
+  frag.appendChild(el("div", { class: "filter-bar" }, filters.map((f) =>
+    el("button", {
+      class: `filter-btn${state.difficultyFilter === f.id ? " active" : ""}`,
+      type: "button",
+      onclick: () => { state.difficultyFilter = f.id; render(); },
+    }, [f.label])
+  )));
+
+  frag.appendChild(el("div", { class: "grid-2" }, Object.values(CATEGORIES).map((cat) => {
+    const allCat = QUESTIONS.filter((q) => q.category === cat.id);
+    const matching = state.difficultyFilter ? allCat.filter((q) => q.difficulty === state.difficultyFilter) : allCat;
+    const cs = p.categoryStats[cat.id] || { answered: 0, correct: 0 };
+    const acc = cs.answered === 0 ? 0 : Math.floor((cs.correct * 100) / cs.answered);
+
+    return el("div", { class: "card" }, [
+      el("div", { class: "row-between" }, [
+        el("span", { class: `chip ${cat.chipClass}`, text: `${cat.code} • ${cat.alertLevel}` }),
+        el("span", { class: "mono-label", text: `${matching.length || allCat.length} Qs` }),
+      ]),
+      el("h2", { class: "mt-2", text: cat.displayName }),
+      el("p", { class: "small muted mt-1", text: cat.subtitle }),
+      el("div", { class: "bar-track" }, [el("div", { class: "bar-fill", style: `width:${acc}%;background:${cat.accent}` })]),
+      el("div", { class: "row-between mt-2" }, [
+        el("span", { class: "mono-label", text: cs.answered ? `${acc}% (${cs.correct}/${cs.answered})` : "Not yet played" }),
+        el("button", { class: "btn btn-secondary", type: "button", onclick: () => startQuiz("THEATER_FOCUS", cat.id) }, ["Launch Dossier →"]),
+      ]),
+    ]);
+  })));
+  return frag;
+}
+
+function renderQuiz() {
+  const qz = state.quiz;
+  const q = qz.queue[qz.currentIndex];
+  const cat = CATEGORIES[q.category];
+  const diff = DIFFICULTIES[q.difficulty];
+  const totalLabel = qz.mode === "ESCALATION" ? `Q${qz.currentIndex + 1} • ENDLESS` : `Q${qz.currentIndex + 1} / ${qz.queue.length}`;
+  const isLast = qz.mode === "ESCALATION" ? (qz.livesRemaining <= 0 || qz.stability <= 0) : qz.currentIndex >= qz.queue.length - 1;
+
+  const frag = el("div");
+  frag.appendChild(el("div", { class: "session-hud" }, [
+    el("button", { class: "btn btn-secondary", type: "button", onclick: () => setTab(state.tab) }, ["← Exit"]),
+    el("div", { class: "hud-stats" }, [
+      el("span", { class: "chip", text: totalLabel }),
+      el("span", { class: "chip chip-amber", text: `SCORE ${qz.score}` }),
+      qz.streak > 1 ? el("span", { class: "chip chip-teal", text: `STREAK ×${qz.streak}` }) : null,
+      qz.mode === "ESCALATION" ? el("span", { class: "token-dots", title: "Response tokens left" },
+        [0, 1, 2].map((i) => el("span", { class: `token-dot${i < qz.livesRemaining ? "" : " empty"}` }))) : null,
+      state.progress.timerEnabled
+        ? el("span", { id: "timer-badge", class: `timer-badge${qz.secondsRemaining <= 6 && !qz.isAnswered ? " urgent" : ""}`, text: `${qz.secondsRemaining}s` })
+        : el("span", { class: "chip", text: "UNTIMED" }),
+    ]),
+  ]));
+
+  // Stability bar
+  frag.appendChild(el("div", { class: "card-flat" }, [
+    el("div", { class: "row-between" }, [
+      el("span", { class: "mono-label", text: "Global Stability" }),
+      el("span", { class: "mono-label", style: `color:${qz.stability < 35 ? "var(--coral-bright)" : "var(--teal-bright)"}`, text: `${qz.stability}%` }),
+    ]),
+    el("div", { class: "bar-track" }, [
+      el("div", { class: "bar-fill", style: `width:${qz.stability}%;background:${qz.stability < 35 ? "var(--coral)" : "var(--teal)"}` }),
+    ]),
+  ]));
+
+  frag.appendChild(el("div", { class: "card mt-2" }, [
+    el("div", { class: "row-wrap" }, [
+      el("span", { class: `chip ${cat.chipClass}`, text: cat.displayName }),
+      el("span", { class: "chip", text: `${diff.label} • ${diff.points} pts` }),
+      el("span", { class: "chip", text: `${q.region} • ${q.yearLabel}` }),
+    ]),
+    el("div", { class: "eyebrow mt-2", text: q.alertTag }),
+    el("h2", { style: "font-size:1.3rem", text: q.prompt }),
+
+    !qz.isAnswered ? el("div", { class: "row-wrap mt-2" }, [
+      el("button", { class: "btn btn-secondary", type: "button", disabled: qz.usedLifelines.has("TRIM_TWO"), onclick: () => useLifeline("TRIM_TWO") },
+        [qz.usedLifelines.has("TRIM_TWO") ? "50/50 Used" : "50/50 Trim"]),
+      el("button", { class: "btn btn-secondary", type: "button", disabled: qz.usedLifelines.has("ANALYST_HINT"), onclick: () => useLifeline("ANALYST_HINT") },
+        [qz.usedLifelines.has("ANALYST_HINT") ? "Hint Used" : "Analyst Hint"]),
+    ]) : null,
+
+    qz.hintVisible && !qz.isAnswered ? el("div", { class: "debrief-box mt-2" }, [
+      el("div", { class: "mono-label", style: "color:var(--sky)", text: "Analyst Note" }),
+      el("p", { class: "small mt-1", text: q.hint }),
+    ]) : null,
+
+    el("div", { class: "option-list" }, q.options.map((opt, idx) => {
+      const eliminated = qz.eliminatedIndices.has(idx);
+      let cls = "option-btn";
+      if (qz.isAnswered) {
+        if (idx === q.correctIndex) cls += " correct";
+        else if (idx === qz.selectedOptionIndex) cls += " wrong";
+      } else if (eliminated) {
+        cls += " eliminated";
+      }
+      return el("button", {
+        class: cls,
+        type: "button",
+        disabled: qz.isAnswered || eliminated,
+        onclick: () => selectAnswer(idx),
+      }, [
+        el("span", { class: "opt-key", text: String(idx + 1) }),
+        el("span", { text: opt }),
+      ]);
+    })),
+
+    qz.isAnswered ? (() => {
+      const isOk = !qz.timedOut && qz.selectedOptionIndex === q.correctIndex;
+      return el("div", { class: `debrief-box ${isOk ? "ok" : "bad"}` }, [
+        el("div", { class: "row-between" }, [
+          el("strong", { text: qz.timedOut ? "Time Expired" : (isOk ? `Correct! +${qz.lastEarned} pts` : "Incorrect Response") }),
+          el("span", { class: "mono-label", text: isOk ? "+8% Stability" : "−16% Stability" }),
+        ]),
+        el("p", { class: "small mt-1", text: q.debrief }),
+        el("div", { class: "metric-callout" }, [
+          el("strong", { style: "font-family:var(--font-mono);font-size:1.1rem", text: q.keyMetricValue }),
+          el("span", { class: "tiny muted", text: q.keyMetricLabel }),
+        ]),
+        el("div", { class: "btn-row" }, [
+          el("button", { class: "btn btn-primary", type: "button", onclick: nextQuestion }, [isLast ? "View Final Debrief →" : "Next Briefing →"]),
+        ]),
+      ]);
+    })() : null,
+  ]));
+
+  return frag;
+}
+
+function renderResult() {
+  const r = state.quizResult;
+  const frag = el("div");
+  frag.appendChild(el("div", { class: "hero-card" }, [
+    el("div", { class: "eyebrow", text: r.isNewBest ? "NEW PERSONAL BEST" : "BRIEFING COMPLETE" }),
+    el("h1", { text: r.rankTitle }),
+    el("p", { class: "lead", text: r.rankSummary }),
+    el("div", { class: "grid-4 mt-3" }, [
+      statTile("Final Score", String(r.score), "var(--amber-bright)"),
+      statTile("Accuracy", `${r.accuracy}%`, "var(--teal-bright)"),
+      statTile("Best Streak", String(r.bestStreak), "var(--sky)"),
+      statTile("Stability", `${r.finalStability}%`, "var(--violet)"),
+    ]),
+    el("div", { class: "btn-row" }, [
+      el("button", { class: "btn btn-primary", type: "button", onclick: () => startQuiz(r.mode, r.categoryId) }, ["Play Again"]),
+      el("button", { class: "btn btn-secondary", type: "button", onclick: () => setTab("HOME") }, ["Return to Command Deck"]),
+    ]),
+  ]));
+  return frag;
+}
+
+function renderCampaignPlay() {
+  const cs = state.campaignSession;
+  const node = cs.currentNode;
+  const cat = CATEGORIES[node.category];
+  const chosen = cs.selectedChoice;
+  const frag = el("div");
+
+  frag.appendChild(el("div", { class: "session-hud" }, [
+    el("button", { class: "btn btn-secondary", type: "button", onclick: () => setTab("CAMPAIGNS") }, ["← Exit Campaign"]),
+    el("div", { class: "hud-stats" }, [
+      el("span", { class: "chip chip-violet", text: cs.campaign.title }),
+      el("span", { class: "chip", text: `ACT ${node.actNumber} / ${node.totalActs}` }),
+      el("span", { class: "chip chip-amber", text: `SCORE ${cs.score}` }),
+    ]),
+  ]));
+
+  frag.appendChild(renderMetersStrip(cs.meters, cs.pendingDelta));
+
+  frag.appendChild(el("div", { class: "card mt-2" }, [
+    node.triggeredByLabel ? el("div", { class: "trigger-banner", text: node.triggeredByLabel }) : null,
+    el("div", { class: "row-wrap" }, [
+      el("span", { class: `chip ${cat.chipClass}`, text: node.codeTag }),
+      el("span", { class: "chip", text: node.location }),
+      el("span", { class: "chip chip-amber", text: node.keyFactBadge }),
+    ]),
+    el("h2", { class: "mt-2", style: "font-size:1.45rem", text: node.title }),
+    el("p", { class: "lead", text: node.briefing }),
+
+    el("div", { class: "option-list" }, node.choices.map((ch, idx) => {
+      let cls = "option-btn";
+      if (chosen) {
+        if (chosen.id === ch.id) cls += ch.isOptimalInsight ? " correct" : " selected-neutral";
+      }
+      return el("button", {
+        class: cls,
+        type: "button",
+        disabled: Boolean(chosen),
+        onclick: () => selectCampaignChoice(ch.id),
+      }, [
+        el("span", { class: "opt-key", text: String(idx + 1) }),
+        el("div", {}, [
+          el("div", { style: "font-weight:700", text: ch.label }),
+          el("div", { class: "small muted mt-1", text: ch.subLabel }),
+        ]),
+      ]);
+    })),
+
+    chosen ? el("div", { class: `debrief-box ${chosen.isOptimalInsight ? "ok" : ""}` }, [
+      el("div", { class: "row-between" }, [
+        el("span", { class: `chip ${chosen.isOptimalInsight ? "chip-teal" : "chip-amber"}`, text: chosen.isOptimalInsight ? `STRATEGIC INSIGHT • ${chosen.consequenceTag}` : `DECISION LOGGED • ${chosen.consequenceTag}` }),
+      ]),
+      el("strong", { style: "display:block;margin-top:8px", text: chosen.consequenceSummary }),
+      el("p", { class: "small mt-1", text: chosen.intelNote }),
+      el("div", { class: "btn-row" }, [
+        el("button", { class: "btn btn-teal", type: "button", onclick: advanceCampaignNode }, [chosen.nextNodeId ? "Advance to Next Crisis →" : "Reveal Campaign Ending →"]),
+      ]),
+    ]) : null,
+  ]));
+
+  return frag;
+}
+
+function renderCampaignEnding() {
+  const r = state.campaignResult;
+  const frag = el("div");
+  frag.appendChild(el("div", { class: "hero-card" }, [
+    el("div", { class: "row-wrap" }, [
+      el("span", { class: `chip ${toneChip(r.ending.tone)}`, text: r.ending.tone }),
+      el("span", { class: "chip", text: r.ending.archetype }),
+      r.isNewEnding ? el("span", { class: "chip chip-amber", text: "NEW ENDING UNLOCKED" }) : null,
+    ]),
+    el("h1", { class: "mt-2", text: r.ending.title }),
+    el("p", { class: "lead", text: r.ending.epilogue }),
+    el("div", { class: "debrief-box mt-2" }, [
+      el("div", { class: "mono-label", text: "World Outlook" }),
+      el("p", { class: "small mt-1", text: r.ending.worldOutlook }),
+    ]),
+    renderMetersStrip(r.finalMeters),
+    el("div", { class: "grid-3 mt-2" }, [
+      statTile("Campaign Score", String(r.score), "var(--amber-bright)"),
+      statTile("Optimal Insights", `${r.optimalInsights}/${r.decisions.length}`, "var(--teal-bright)"),
+      statTile("Archive Progress", `${r.unlockedCount}/${r.campaign.endings.length}`, "var(--violet)"),
+    ]),
+    el("div", { class: "btn-row" }, [
+      el("button", { class: "btn btn-primary", type: "button", onclick: () => startCampaign(r.campaign.id) }, ["Replay for Another Ending"]),
+      el("button", { class: "btn btn-secondary", type: "button", onclick: () => setTab("CAMPAIGNS") }, ["Back to Campaigns"]),
+    ]),
+  ]));
+
+  frag.appendChild(el("div", { class: "card" }, [
+    el("h2", { text: "Your Decision Trail" }),
+    el("div", { class: "timeline mt-2" }, r.decisions.map((d) => el("div", { class: "timeline-item" }, [
+      el("div", {}, [
+        el("div", { class: "mono-label", text: `ACT ${d.actNumber} • ${d.nodeTitle}` }),
+        el("strong", { text: d.choiceLabel }),
+        el("p", { class: "tiny muted mt-1", text: d.consequenceSummary }),
+      ]),
+      el("span", { class: `chip ${d.wasOptimalInsight ? "chip-teal" : "chip-amber"}`, text: d.consequenceTag }),
+    ]))),
+  ]));
+  return frag;
+}
+
+function renderStats() {
+  const p = state.progress;
+  const overallAcc = p.totalAnswered === 0 ? 0 : Math.floor((p.totalCorrect * 100) / p.totalAnswered);
+  const frag = el("div");
+  frag.appendChild(el("div", { class: "page-header" }, [
+    el("div", {}, [
+      el("div", { class: "eyebrow", text: "SAVED IN BROWSER • NO SIGN-IN" }),
+      el("h1", { text: "Stats & History" }),
+      el("p", { class: "lead", text: "All scores, unlocked campaign endings, and mission history stay stored locally in your browser." }),
+    ]),
+  ]));
+
+  frag.appendChild(el("div", { class: "grid-4" }, [
+    statTile("Best Score", String(p.bestScore), "var(--amber-bright)"),
+    statTile("Overall Accuracy", `${overallAcc}%`, "var(--teal-bright)"),
+    statTile("Briefings", String(p.totalGames), "var(--sky)"),
+    statTile("Campaigns Run", String(p.campaignsCompleted), "var(--violet)"),
+  ]));
+
+  frag.appendChild(el("div", { class: "grid-2 mt-3" }, [
+    el("div", { class: "card" }, [
+      el("h2", { text: "Theater Mastery" }),
+      el("div", { class: "mt-2", style: "display:flex;flex-direction:column;gap:12px" }, Object.values(CATEGORIES).map((cat) => {
+        const cs = p.categoryStats[cat.id] || { answered: 0, correct: 0 };
+        const acc = cs.answered === 0 ? 0 : Math.floor((cs.correct * 100) / cs.answered);
+        return el("div", {}, [
+          el("div", { class: "row-between" }, [
+            el("span", { class: "small", style: "font-weight:600", text: cat.displayName }),
+            el("span", { class: "mono-label", text: cs.answered ? `${acc}% (${cs.correct}/${cs.answered})` : "—" }),
+          ]),
+          el("div", { class: "bar-track" }, [el("div", { class: "bar-fill", style: `width:${acc}%;background:${cat.accent}` })]),
+        ]);
+      })),
+    ]),
+    el("div", { class: "card" }, [
+      el("h2", { text: "Preferences" }),
+      el("div", { class: "mt-1" }, [
+        el("div", { class: "setting-row" }, [
+          el("div", {}, [
+            el("strong", { text: "Countdown Timer" }),
+            el("div", { class: "tiny muted", text: "20–28s per question with speed bonus" }),
+          ]),
+          el("button", { class: `switch${p.timerEnabled ? " on" : ""}`, type: "button", "aria-label": "Toggle countdown timer", "aria-pressed": String(p.timerEnabled), onclick: toggleTimer }),
+        ]),
+        el("div", { class: "setting-row" }, [
+          el("div", {}, [
+            el("strong", { text: "Situation Room Dark Mode" }),
+            el("div", { class: "tiny muted", text: "Switch between dark slate and editorial newsprint" }),
+          ]),
+          el("button", { class: `switch${p.darkTheme ? " on" : ""}`, type: "button", "aria-label": "Toggle dark theme", "aria-pressed": String(p.darkTheme), onclick: toggleTheme }),
+        ]),
+        el("div", { class: "setting-row" }, [
+          el("div", {}, [
+            el("strong", { text: "Reset Local Progress" }),
+            el("div", { class: "tiny muted", text: "Clears scores, mastery, endings & mission log" }),
+          ]),
+          el("button", { class: "btn btn-danger", type: "button", onclick: () => { state.showResetModal = true; render(); } }, ["Reset"]),
+        ]),
+      ]),
+    ]),
+  ]));
+
+  frag.appendChild(el("div", { class: "card mt-3" }, [
+    el("div", { class: "row-between" }, [
+      el("h2", { text: "Recent Missions" }),
+      el("span", { class: "mono-label", text: `${p.history.length} saved` }),
+    ]),
+    p.history.length === 0
+      ? el("p", { class: "small muted mt-2", text: "No completed briefings or campaigns yet. Launch one from the Command Deck." })
+      : el("div", { class: "timeline mt-2" }, p.history.map((item) => el("div", { class: "timeline-item" }, [
+          el("div", {}, [
+            el("div", { class: "mono-label", text: `${item.kind} • ${new Date(item.timestamp).toLocaleDateString()}` }),
+            el("strong", { text: `${item.title} — ${item.outcome}` }),
+            el("div", { class: "tiny muted mt-1", text: item.detail }),
+          ]),
+          el("span", { class: "chip chip-amber", text: `${item.score} pts` }),
+        ]))),
+  ]));
+
+  return frag;
+}
+
+function renderModal() {
+  const root = document.getElementById("modal-root");
+  root.innerHTML = "";
+  if (!state.showResetModal) return;
+  root.appendChild(el("div", { class: "modal-backdrop", onclick: (e) => { if (e.target === e.currentTarget) { state.showResetModal = false; render(); } } }, [
+    el("div", { class: "modal-card", role: "dialog", "aria-modal": "true" }, [
+      el("h2", { text: "Reset all saved progress?" }),
+      el("p", { class: "small muted mt-1", text: "This permanently clears your best score, streaks, theater mastery, unlocked campaign endings, and mission history in this browser." }),
+      el("div", { class: "btn-row" }, [
+        el("button", { class: "btn btn-danger", type: "button", onclick: resetAllProgress }, ["Yes, Reset"]),
+        el("button", { class: "btn btn-secondary", type: "button", onclick: () => { state.showResetModal = false; render(); } }, ["Cancel"]),
+      ]),
+    ]),
+  ]));
+}
+
+// =====================================================================
+// MAIN RENDER & KEYBOARD SHORTCUTS
+// =====================================================================
+
+function render() {
+  renderNav();
+  const root = document.getElementById("main-root");
+  root.innerHTML = "";
+  let view;
+  if (state.screen === "QUIZ") view = renderQuiz();
+  else if (state.screen === "RESULT") view = renderResult();
+  else if (state.screen === "CAMPAIGN_PLAY") view = renderCampaignPlay();
+  else if (state.screen === "CAMPAIGN_ENDING") view = renderCampaignEnding();
+  else if (state.tab === "CAMPAIGNS") view = renderCampaigns();
+  else if (state.tab === "THEATERS") view = renderTheaters();
+  else if (state.tab === "STATS") view = renderStats();
+  else view = renderHome();
+  root.appendChild(view);
+  renderModal();
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
+
+document.addEventListener("keydown", (e) => {
+  if (state.showResetModal && e.key === "Escape") {
+    state.showResetModal = false;
+    render();
+    return;
+  }
+  if (state.screen === "QUIZ" && state.quiz) {
+    if (!state.quiz.isAnswered && ["1", "2", "3", "4"].includes(e.key)) {
+      selectAnswer(Number(e.key) - 1);
+    } else if (state.quiz.isAnswered && e.key === "Enter") {
+      nextQuestion();
+    }
+  } else if (state.screen === "CAMPAIGN_PLAY" && state.campaignSession) {
+    const cs = state.campaignSession;
+    if (!cs.selectedChoice && ["1", "2", "3", "4"].includes(e.key)) {
+      const idx = Number(e.key) - 1;
+      if (cs.currentNode.choices[idx]) selectCampaignChoice(cs.currentNode.choices[idx].id);
+    } else if (cs.selectedChoice && e.key === "Enter") {
+      advanceCampaignNode();
+    }
+  }
+});
+
+applyTheme();
+render();
+</script>
+</body>
+</html>
